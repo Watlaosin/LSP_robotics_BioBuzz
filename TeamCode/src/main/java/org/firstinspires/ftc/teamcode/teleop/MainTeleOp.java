@@ -35,7 +35,12 @@ public class MainTeleOp extends OpMode {
     private double currentPos = 0;
     private boolean isSnapLooping = false;
     private boolean lastLeftBumper = false;
+    private boolean lastY = false;
     private ElapsedTime waitTimer = new ElapsedTime();
+    private ElapsedTime presstimer = new ElapsedTime();
+
+    private ElapsedTime tunetime1 = new ElapsedTime();
+    private ElapsedTime tunetime2 = new ElapsedTime();
 
     @Override
     public void init() {
@@ -82,11 +87,16 @@ public class MainTeleOp extends OpMode {
         if (gamepad1.b){
             currentPos += 0.1;
         }
-        if (gamepad1.y){
-            angle_adjuster.setRawPosition(currentPos);
+        if (gamepad1.y && presstimer.milliseconds() >= 500){
+            lastY = !lastY;
+            presstimer.reset();
         }
-        if (gamepad1.x){
-            currentPos -= 0.1;
+        if (lastY){
+            shooter.setRPM(3000);
+            feeder.setRPM_Top(300);
+        }
+        if (!lastY){
+            shooter.stop();
         }
         //press lb to start the loop, press again to stop okie?
         if (gamepad1.left_bumper && !lastLeftBumper) {
@@ -105,12 +115,24 @@ public class MainTeleOp extends OpMode {
         }
 
         // use a button for manual, plz don't use it when automatic mode is activated na
-        if (gamepad1.a || (isSnapLooping && waitTimer.seconds() >= 0.4)) {
+        if (gamepad1.a || (isSnapLooping && waitTimer.seconds() >= 0.1)) {
             intake.intake();
-            feeder.setRPM_Both(300);
+            feeder.setRPM_Bottom(300);
         } else {
             intake.stop();
             feeder.stop();
+        }
+
+        //angle tuner
+        if (gamepad1.dpad_left && tunetime1.milliseconds() >= 300){
+            currentPos -= 5;
+            angle_adjuster.setPosition(currentPos);
+            tunetime1.reset();
+        }
+        if (gamepad1.dpad_right && tunetime2.milliseconds() >= 300){
+            currentPos += 5;
+            angle_adjuster.setPosition(currentPos);
+            tunetime2.reset();
         }
 
 
@@ -118,6 +140,8 @@ public class MainTeleOp extends OpMode {
         telemetry.addData("Shooter RPM","%.0f",shooter.getRPM());
 
         telemetry.addData("Servo Position : ","%.2f",currentPos);
+
+        telemetry.addData("Shoter Status : ",lastY);
 
         telemetry.update();
     }

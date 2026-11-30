@@ -10,8 +10,8 @@ import org.firstinspires.ftc.teamcode.hardware.RobotHardware;
 public class SnapServo {
 
     // From the middle put negative values on the left side, positive values on the right side
-    private static final double LEFT_DEG = 83.0;
-    private static final double RIGHT_DEG = -18.0;
+    private static final double LEFT_DEG = -18.0;
+    private static final double RIGHT_DEG = 83.0;
 
     // Calibrate these to the corresponding FTC servo positions
     private static final double MIN_POS = 0.0;
@@ -19,7 +19,7 @@ public class SnapServo {
 
     private ElapsedTime snapTimer = new ElapsedTime();
     private boolean isSnapExtended = false;
-    private final double SNAP_DELAY_SECONDS = 0.4;
+    private final double SNAP_DELAY_SECONDS = 0.1;
     private boolean isSnapLooping = false;
     private boolean lastLeftBumper = false;
     private final Servo snapServo;

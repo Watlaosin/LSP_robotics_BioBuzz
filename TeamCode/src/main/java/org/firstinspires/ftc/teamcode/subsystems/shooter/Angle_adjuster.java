@@ -9,8 +9,8 @@ import org.firstinspires.ftc.teamcode.hardware.RobotHardware;
 public class Angle_adjuster {
 
     // From the middle put negative values on the left side, positive values on the right side
-    private static final double LEFT_DEG = -10.0;
-    private static final double RIGHT_DEG = 170.0;
+    private static final double LEFT_DEG = -10;
+    private static final double RIGHT_DEG = 193;
 
     // Calibrate these to the corresponding FTC servo positions
     private static final double MIN_POS = 0.0;
