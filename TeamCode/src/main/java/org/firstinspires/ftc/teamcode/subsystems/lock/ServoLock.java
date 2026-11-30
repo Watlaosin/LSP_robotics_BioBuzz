@@ -38,10 +38,9 @@ public class ServoLock {
      }
 
     public void down() {
-        double[] pos = new double[2];
-        pos[0] = servo1.getPosition();
-        pos[1] = servo2.getPosition();
-        servo1.setPosition(pos[0]-increment);
-        servo2.setPosition(pos[1]-increment);
+        double pos1 = servo1.getPosition();
+        double pos2 = servo2.getPosition();
+        servo1.setPosition(pos1-increment);
+        servo2.setPosition(pos2-increment);
     }
 }
