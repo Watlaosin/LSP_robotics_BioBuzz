@@ -24,6 +24,10 @@ public class RobotHardware {
 
     public final Servo AngleAdjuster;
 
+
+    public final Servo LockServo1;
+    public final Servo LockServo2;
+
     public RobotHardware(
             HardwareMap hardwareMap,
             RobotConfig config
