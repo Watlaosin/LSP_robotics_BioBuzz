@@ -26,10 +26,6 @@ public class VisionTestOp extends OpMode {
     public void init() {
         limelight = hardwareMap.get(Limelight3A.class, "webcam");
         proc = new ObjectVisionProcessor();
-        portal = new VisionPortal.Builder()
-                        .setCamera(limelight)
-
-
         telemetry.addLine("Camera Ready");
         telemetry.update();
     }
