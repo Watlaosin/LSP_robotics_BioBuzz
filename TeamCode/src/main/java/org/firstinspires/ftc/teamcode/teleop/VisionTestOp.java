@@ -1,54 +1,54 @@
 package org.firstinspires.ftc.teamcode.teleop;
 
-import android.annotation.SuppressLint;
-import android.util.Size;
 
-import com.qualcomm.hardware.limelightvision.LLStatus;
+import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
-import org.firstinspires.ftc.teamcode.subsystems.objectdetection.ObjectVisionProcessor;
-import org.firstinspires.ftc.vision.VisionPortal;
+import org.firstinspires.ftc.teamcode.config.RobotConfig;
+import org.firstinspires.ftc.teamcode.hardware.RobotHardware;
 
-import java.util.List;
+
 
 @TeleOp(
         name="VisionTestOp",
         group="Testing OpMode"
 )
 public class VisionTestOp extends OpMode {
-    private VisionPortal portal;
-    private ObjectVisionProcessor proc;
+    RobotHardware robot;
     private Limelight3A limelight;
+
 
     @Override
     public void init() {
-        limelight = hardwareMap.get(Limelight3A.class, "webcam");
-        proc = new ObjectVisionProcessor();
-        telemetry.addLine("Camera Ready");
-        telemetry.update();
+        RobotConfig config = new RobotConfig(hardwareMap.appContext);
+        robot = new RobotHardware(hardwareMap, config);
+
+        limelight = robot.Limelight;
+        limelight.setPollRateHz(100);
+        limelight.start();
     }
 
-    @SuppressLint("DefaultLocale")
     @Override
     public void loop() {
-        List<ObjectVisionProcessor.Detection> detections = proc.getLastDetection();
+        LLResult result = limelight.getLatestResult();
+        if (result != null && result.isValid()) {
+            double Tx = result.getTx();
+            double Ty = result.getTy();
+            double Ta = result.getTa();
 
-        telemetry.addData("Detected", detections.size());
-
-
-        telemetry.addLine("Detections:");
-        int index = 1;
-        for (ObjectVisionProcessor.Detection detection : detections) {
-            telemetry.addLine(String.format("%d", index));
-            telemetry.addLine(String.format("Type: %s", detection.objectType.name()));
-            telemetry.addLine(String.format("Distance: %.2f, %.2f deg", detection.distanceMM, detection.angleDegrees));
-            telemetry.addLine(String.format("Center Position: (%.2f, %.2f)", detection.centerX, detection.centerY));
-
-            index++;
+            telemetry.addData("Target X", Tx);
+            telemetry.addData("Target Y", Ty);
+            telemetry.addData("Target Area", Ta);
+        } else {
+            telemetry.addLine("No Targets Detected");
         }
+    }
 
-        telemetry.update();
+    @Override
+    public void stop() {
+        limelight.stop();
+        super.stop();
     }
 }

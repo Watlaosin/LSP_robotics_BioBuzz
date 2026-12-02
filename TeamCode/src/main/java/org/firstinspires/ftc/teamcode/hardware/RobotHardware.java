@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.hardware;
 
+import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
@@ -23,6 +24,8 @@ public class RobotHardware {
     public final CRServo IntakeServo;
 
     public final Servo AngleAdjuster;
+
+    public final Limelight3A Limelight;
 
     public RobotHardware(
             HardwareMap hardwareMap,
@@ -97,7 +100,9 @@ public class RobotHardware {
                         "asa")
         );
 
-
-
+        Limelight = hardwareMap.get(
+                Limelight3A.class,
+                config.getString("robot.LIMELIGHT_NAME", "ll")
+        );
     }
 }
