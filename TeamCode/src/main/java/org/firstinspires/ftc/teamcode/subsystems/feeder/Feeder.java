@@ -11,63 +11,36 @@ public class Feeder {
 
     private static final double TICKS_PER_REV = 537.7;
 
-    private final DcMotorEx FeederMotorTop;
-
-    private  final DcMotorEx FeederMotorBottom;
+    private final DcMotorEx FeederMotor;
 
     public Feeder(RobotHardware hardware) {
 
-        FeederMotorTop = hardware.FeederMotorTop;
-        FeederMotorBottom = hardware.FeederMotorBottom;
+        FeederMotor = hardware.FeederMotor;
 
-        FeederMotorTop.setDirection(
-                DcMotorSimple.Direction.FORWARD
-        );
-
-        FeederMotorBottom.setDirection(
+        FeederMotor.setDirection(
                 DcMotorSimple.Direction.REVERSE
         );
 
-        FeederMotorTop.setZeroPowerBehavior(
+        FeederMotor.setZeroPowerBehavior(
                 DcMotor.ZeroPowerBehavior.BRAKE
         );
 
-        FeederMotorBottom.setZeroPowerBehavior(
-                DcMotor.ZeroPowerBehavior.BRAKE
-        );
-
-        FeederMotorTop.setMode(
-                DcMotor.RunMode.RUN_USING_ENCODER
-        );
-
-        FeederMotorBottom.setMode(
+        FeederMotor.setMode(
                 DcMotor.RunMode.RUN_USING_ENCODER
         );
     }
 
-    public void setRPM_Top(double rpm) {
+    public void setRPM(double rpm) {
         double ticksPerSecond = rpm*TICKS_PER_REV/60;
-        FeederMotorTop.setVelocity(ticksPerSecond);
-    }
-
-    public void setRPM_Bottom(double rpm) {
-        double ticksPerSecond = rpm*TICKS_PER_REV/60;
-        FeederMotorBottom.setVelocity(ticksPerSecond);
-    }
-
-    public void setRPM_Both(double rpm){
-        double ticksPerSecond = rpm*TICKS_PER_REV/60;
-        FeederMotorTop.setVelocity(ticksPerSecond);
-        FeederMotorBottom.setVelocity(ticksPerSecond);
+        FeederMotor.setVelocity(ticksPerSecond);
     }
 
     public double getRPM() {
-        double tickPerSecond = FeederMotorTop.getVelocity();
+        double tickPerSecond = FeederMotor.getVelocity();
         return Math.abs(tickPerSecond*60/TICKS_PER_REV);
     }
 
     public void stop() {
-        FeederMotorTop.setPower(0.0);
-        FeederMotorBottom.setPower(0.0);
+        FeederMotor.setPower(0.0);
     }
 }

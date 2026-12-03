@@ -16,13 +16,10 @@ public class RobotHardware {
 
     public final DcMotorEx turretShooterMotor;
 
-    public final DcMotorEx FeederMotorTop;
+    public final DcMotorEx FeederMotor;
+    public final DcMotorEx Intake_motor;
 
-    public final DcMotorEx FeederMotorBottom;
-
-    public final CRServo IntakeServo;
-
-    public final Servo AngleAdjuster;
+    public final Servo ArmAngleAdjuster;
 
     public RobotHardware(
             HardwareMap hardwareMap,
@@ -70,32 +67,21 @@ public class RobotHardware {
                 )
         );
 
-        FeederMotorTop = hardwareMap.get(
+        FeederMotor = hardwareMap.get(
                 DcMotorEx.class,
-                config.getString("robot.FEEDER_MOTOR_TOP_NAME",
-                        "fmt"
+                config.getString("robot.FEEDER_MOTOR_NAME",
+                        "fm"
                 )
         );
 
-        FeederMotorBottom = hardwareMap.get(
-                DcMotorEx.class,
-                config.getString("robot.FEEDER_MOTOR_BOTTOM_NAME",
-                        "fmb"
-                )
-        );
-
-        IntakeServo = hardwareMap.get(
-                CRServo.class,
-                config.getString("robot.INTAKE_SERVO_NAME",
-                        "ism"
-                )
-        );
-
-        AngleAdjuster = hardwareMap.get(
+        ArmAngleAdjuster = hardwareMap.get(
                 Servo.class,
-                config.getString("robot.ANGLE_SHOOTER_ADJUSTER_NAME",
-                        "asa")
+                config.getString("robot.ARM_ANGLE_NAME",
+                        "an")
         );
+
+        Intake_motor = hardwareMap.get(DcMotorEx.class, config.getString("robot.INTAKE_MOTOR_NAME",
+                "im"));
 
 
 

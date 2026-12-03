@@ -39,6 +39,9 @@ public class Shooter {
         double tickPerSecond = turretShooterMotor.getVelocity();
         return Math.abs(tickPerSecond*60/TICKS_PER_REV);
     }
+    public void idle(){
+        setRPM(2500);
+    }
 
     public void stop() {
         turretShooterMotor.setPower(0.0);

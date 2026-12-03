@@ -26,6 +26,7 @@ public class MainTeleOp extends OpMode {
 
     private Intake intake;
     private Angle_adjuster angle_adjuster;
+    private double target_rpm = 2800;
 
     @Override
     public void init() {
@@ -68,28 +69,27 @@ public class MainTeleOp extends OpMode {
 
         drive.drive(gamepad1);
 
-        if (gamepad1.a) {
+        if (gamepad1.left_trigger_pressed) {
             intake.intake();
-        }
-        else {
-            intake.stop();
-        }
-        if (gamepad1.b){
-            intake.setPower(1.0);
-            }
-        else {
-            intake.stop();
+            feeder.setRPM(1600);
+            shooter.setRPM(-1000);
         }
         if (gamepad1.y){
-            angle_adjuster.setRawPosition(0.2);
+            feeder.setRPM(-800);
         }
-        if (gamepad1.x){
-            angle_adjuster.setRawPosition(0.7);
+        if (gamepad1.right_trigger_pressed){
+            feeder.setRPM(1600);
+            shooter.setRPM(target_rpm);
         }
+        else {
+            intake.stop();
+            feeder.stop();
+            shooter.idle();
+        }
+
 
         telemetry.addData("Shooter RPM","%.0f",shooter.getRPM());
-
-        telemetry.addData("Servo Position : ","%.2f",angle_adjuster.getposition());
+        telemetry.addData("target RPM", "%.0f", target_rpm);
 
         telemetry.update();
     }
