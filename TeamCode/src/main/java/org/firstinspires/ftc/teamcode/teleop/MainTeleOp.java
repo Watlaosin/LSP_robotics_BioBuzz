@@ -115,7 +115,7 @@ public class MainTeleOp extends OpMode {
         }
 
         // use a button for manual, plz don't use it when automatic mode is activated na
-        if (gamepad1.a || (isSnapLooping && waitTimer.seconds() >= 0.1)) {
+        if (gamepad1.a || (isSnapLooping && waitTimer.seconds() >= 0.2)) {
             intake.intake();
             feeder.setRPM_Bottom(300);
         } else {
