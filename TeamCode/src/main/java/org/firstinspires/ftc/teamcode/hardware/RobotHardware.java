@@ -4,6 +4,8 @@ import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.NormalizedColorSensor;
+
 
 import org.firstinspires.ftc.teamcode.config.RobotConfig;
 
@@ -25,6 +27,8 @@ public class RobotHardware {
     public final Servo AngleAdjuster;
 
     public final Servo SnapServo;
+    public final NormalizedColorSensor color_sensor;
+
 
     public RobotHardware(
             HardwareMap hardwareMap,
@@ -104,6 +108,13 @@ public class RobotHardware {
                 config.getString("robot.SNAP_SERVO_INTAKE_NAME",
                         "snap")
         );
+
+        color_sensor = hardwareMap.get(
+                NormalizedColorSensor.class,
+                config.getString("robot.COLOR_SENSOR_NAME",
+                        "color_sensor")
+        );
+
 
 
 
