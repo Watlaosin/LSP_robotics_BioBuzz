@@ -13,18 +13,13 @@ public class RobotHardware {
     public final DcMotorEx frontRightMotor;
     public final DcMotorEx rearLeftMotor;
     public final DcMotorEx rearRightMotor;
-
     public final DcMotorEx turretShooterMotor;
-
     public final DcMotorEx FeederMotorTop;
-
     public final DcMotorEx FeederMotorBottom;
-
     public final CRServo IntakeServo;
-
     public final Servo AngleAdjuster;
-
     public final Servo SnapServo;
+    public final Servo ShooterBoost;
 
     public RobotHardware(
             HardwareMap hardwareMap,
@@ -74,40 +69,41 @@ public class RobotHardware {
 
         FeederMotorTop = hardwareMap.get(
                 DcMotorEx.class,
-                config.getString("robot.FEEDER_MOTOR_TOP_NAME",
+                config.getString("Robot.FEEDER_MOTOR_TOP_NAME",
                         "fmt"
                 )
         );
 
         FeederMotorBottom = hardwareMap.get(
                 DcMotorEx.class,
-                config.getString("robot.FEEDER_MOTOR_BOTTOM_NAME",
+                config.getString("Robot.FEEDER_MOTOR_BOTTOM_NAME",
                         "fmb"
                 )
         );
 
         IntakeServo = hardwareMap.get(
                 CRServo.class,
-                config.getString("robot.INTAKE_SERVO_NAME",
+                config.getString("Robot.INTAKE_SERVO_NAME",
                         "ism"
                 )
         );
 
         AngleAdjuster = hardwareMap.get(
                 Servo.class,
-                config.getString("robot.ANGLE_SHOOTER_ADJUSTER_NAME",
+                config.getString("Robot.ANGLE_SHOOTER_ADJUSTER_NAME",
                         "asa")
         );
 
         SnapServo = hardwareMap.get(
                 Servo.class,
-                config.getString("robot.SNAP_SERVO_INTAKE_NAME",
+                config.getString("Robot.SNAP_SERVO_INTAKE_NAME",
                         "snap")
         );
 
-
-
-
-
+        ShooterBoost = hardwareMap.get(
+                Servo.class,
+                config.getString("Robot.SHOOTER_BOOST_SERVO_NAME",
+                        "boost")
+        );
     }
 }
