@@ -24,6 +24,8 @@ public class RobotHardware {
 
     public final Servo AngleAdjuster;
 
+    //public final CRServo turretAdjusterServo;
+
     public RobotHardware(
             HardwareMap hardwareMap,
             RobotConfig config
@@ -96,6 +98,12 @@ public class RobotHardware {
                 config.getString("robot.ANGLE_SHOOTER_ADJUSTER_NAME",
                         "asa")
         );
+
+        /*turretAdjusterServo = hardwareMap.get(
+                CRServo.class,
+                config.getString("robot.TURRET_ADJUSTER_SERVO_NAME",
+                        "tas")
+        );*/
 
 
 

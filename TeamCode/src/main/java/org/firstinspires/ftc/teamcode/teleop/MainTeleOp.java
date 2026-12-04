@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.teleop;
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.config.RobotConfig;
 import org.firstinspires.ftc.teamcode.hardware.RobotHardware;
@@ -26,6 +27,8 @@ public class MainTeleOp extends OpMode {
 
     private Intake intake;
     private Angle_adjuster angle_adjuster;
+
+    private ElapsedTime timer;
 
     @Override
     public void init() {
@@ -81,10 +84,10 @@ public class MainTeleOp extends OpMode {
             intake.stop();
         }
         if (gamepad1.y){
-            angle_adjuster.setRawPosition(0.2);
+            angle_adjuster.setPosition(135);
         }
         if (gamepad1.x){
-            angle_adjuster.setRawPosition(0.7);
+            angle_adjuster.setPosition(-62);
         }
 
         telemetry.addData("Shooter RPM","%.0f",shooter.getRPM());
