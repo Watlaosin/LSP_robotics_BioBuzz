@@ -18,8 +18,8 @@ public class RobotHardware {
     public final DcMotorEx FeederMotorBottom;
     public final CRServo IntakeServo;
     public final Servo AngleAdjuster;
-    public final Servo SnapServo;
-    public final Servo ShooterBoost;
+    //public final Servo SnapServo;
+    //public final Servo ShooterBoost;
 
     public RobotHardware(
             HardwareMap hardwareMap,
@@ -94,7 +94,7 @@ public class RobotHardware {
                         "asa")
         );
 
-        SnapServo = hardwareMap.get(
+        /*SnapServo = hardwareMap.get(
                 Servo.class,
                 config.getString("Robot.SNAP_SERVO_INTAKE_NAME",
                         "snap")
@@ -104,6 +104,6 @@ public class RobotHardware {
                 Servo.class,
                 config.getString("Robot.SHOOTER_BOOST_SERVO_NAME",
                         "boost")
-        );
+        ); */
     }
 }

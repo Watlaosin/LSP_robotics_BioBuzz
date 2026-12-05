@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.subsystems.feeder;
+/*package org.firstinspires.ftc.teamcode.subsystems.feeder;
 
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
@@ -7,56 +7,105 @@ import com.qualcomm.robotcore.util.Range;
 import org.firstinspires.ftc.teamcode.hardware.RobotHardware;
 
 public class ShooterBoost {
-    // From the middle put negative values on the left side, positive values on the right side
     private static final double LEFT_DEG = -13.0;
     private static final double RIGHT_DEG = 55.0;
 
-    // Calibrate these to the corresponding FTC servo positions
     private static final double MIN_POS = 0.0;
     private static final double MAX_POS = 1.0;
 
-    private ElapsedTime snapTimer = new ElapsedTime();
-    private boolean isSnapExtended = false;
-    private final double BOOST_START_DELAY = 0.5;
-    private final double SNAP_DELAY_SECONDS = 0.1;
-    private boolean isSnapLooping = false;
-    private boolean lastLeftBumper = false;
+    // Timing and cycle limits
+    private static final double BOOST_INTERVAL_SECONDS = 0.2;
+    private static final int MIN_CYCLES = 1;
+    private static final int MAX_CYCLES = 5;
+
     private final Servo shooterBoost;
+    private final ElapsedTime boostTimer = new ElapsedTime();
+
+    private int targetCycles = 1; // Adjustable between 1 and 5
+    private int completedCycles = 0;
+    private boolean isBoostExtended = false;
+    private boolean isBoostLooping = false;
 
     public ShooterBoost(RobotHardware hardware) {
         shooterBoost = hardware.ShooterBoost;
     }
 
     public void setPosition(double degree) {
-        // Prevent requesting an angle outside the limits
         degree = Range.clip(degree, LEFT_DEG, RIGHT_DEG);
-
-        // Convert degrees into a fraction from 0 to 1
         double fraction = (degree - LEFT_DEG) / (RIGHT_DEG - LEFT_DEG);
-
-        // Map that fraction to the calibrated servo range
         double position = MIN_POS + fraction * (MAX_POS - MIN_POS);
-
         shooterBoost.setPosition(position);
     }
 
-    public double getposition() {
+    public double getPosition() {
         return shooterBoost.getPosition();
     }
 
     public void setRawPosition(double position) {
         shooterBoost.setPosition(Range.clip(position, 0.0, 1.0));
     }
-    public void loopSnapServo() {
-        if (snapTimer.seconds() >= SNAP_DELAY_SECONDS) {
-            if (isSnapExtended) {
-                setRawPosition(0);
-                isSnapExtended = false;
+
+    // Set cycle count directly (clamped 1 - 5)
+    public void setBoostCycles(int cycles) {
+        targetCycles = Range.clip(cycles, MIN_CYCLES, MAX_CYCLES);
+    }
+
+    public void increaseCycles() {
+        setBoostCycles(targetCycles + 1);
+    }
+
+    public void decreaseCycles() {
+        setBoostCycles(targetCycles - 1);
+    }
+
+    public int getBoostCycles() {
+        return targetCycles;
+    }
+
+    public boolean isLooping() {
+        return isBoostLooping;
+    }
+
+    // Starts the push/pull sequence
+    public void startBoostLoop() {
+        completedCycles = 0;
+        isBoostLooping = true;
+        isBoostExtended = true;
+        setRawPosition(1.0); // Immediate first push
+        boostTimer.reset();
+    }
+
+    // Manually stops the loop and retracts the servo
+    public void stopBoostLoop() {
+        isBoostLooping = false;
+        isBoostExtended = false;
+        setRawPosition(0.0);
+    }
+
+    // Call this every cycle in your TeleOp loop()
+    public void loopBoostServo() {
+        if (!isBoostLooping) {
+            return;
+        }
+
+        if (boostTimer.seconds() >= BOOST_INTERVAL_SECONDS) {
+            if (isBoostExtended) {
+                // Pull back and count 1 completed cycle
+                setRawPosition(0.0);
+                isBoostExtended = false;
+                completedCycles++;
+                boostTimer.reset();
+
+                // Stop if we've finished the target number of cycles
+                if (completedCycles >= targetCycles) {
+                    isBoostLooping = false;
+                }
             } else {
-                setRawPosition(1);
-                isSnapExtended = true;
+                // Push out for the next cycle
+                setRawPosition(1.0);
+                isBoostExtended = true;
+                boostTimer.reset();
             }
-            snapTimer.reset();
         }
     }
-}
+} */

@@ -12,8 +12,6 @@ import org.firstinspires.ftc.teamcode.subsystems.feeder.Feeder;
 import org.firstinspires.ftc.teamcode.subsystems.intake.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.shooter.Angle_adjuster;
 import org.firstinspires.ftc.teamcode.subsystems.shooter.Shooter;
-import org.firstinspires.ftc.teamcode.subsystems.feeder.SnapServo;
-
 
 @TeleOp(
         name = "TeleOp",
@@ -29,18 +27,7 @@ public class MainTeleOp extends OpMode {
 
     private Intake intake;
     private Angle_adjuster angle_adjuster;
-
-    private SnapServo snapServo;
-
     private double currentPos = 0;
-    private boolean isSnapLooping = false;
-    private boolean lastLeftBumper = false;
-    private boolean lastY = false;
-    private ElapsedTime waitTimer = new ElapsedTime();
-    private ElapsedTime presstimer = new ElapsedTime();
-
-    private ElapsedTime tunetime1 = new ElapsedTime();
-    private ElapsedTime tunetime2 = new ElapsedTime();
 
     @Override
     public void init() {
@@ -69,8 +56,6 @@ public class MainTeleOp extends OpMode {
         feeder = new Feeder(robot);
         intake = new Intake(robot);
         angle_adjuster = new Angle_adjuster(robot);
-        snapServo = new SnapServo(robot);
-
         telemetry.addData(
                 "Status",
                 "Initialized"
@@ -84,64 +69,9 @@ public class MainTeleOp extends OpMode {
 
         drive.drive(gamepad1);
 
-        if (gamepad1.b){
-            currentPos += 0.1;
-        }
-        if (gamepad1.y && presstimer.milliseconds() >= 500){
-            lastY = !lastY;
-            presstimer.reset();
-        }
-        if (lastY){
-            shooter.setRPM(3000);
-            feeder.setRPM_Top(300);
-        }
-        if (!lastY){
-            shooter.stop();
-        }
-        //press lb to start the loop, press again to stop okie?
-        if (gamepad1.left_bumper && !lastLeftBumper) {
-            isSnapLooping = !isSnapLooping;
-
-            if (isSnapLooping) {
-                waitTimer.reset();
-            } else {
-                snapServo.setRawPosition(0);
-            }
-        }
-        lastLeftBumper = gamepad1.left_bumper;
-
-        if (isSnapLooping) {
-            snapServo.loopSnapServo();
-        }
-
-        // use a button for manual, plz don't use it when automatic mode is activated na
-        if (gamepad1.a || (isSnapLooping && waitTimer.seconds() >= 0.2)) {
-            intake.intake();
-            feeder.setRPM_Bottom(300);
-        } else {
-            intake.stop();
-            feeder.stop();
-        }
-
-        //angle tuner
-        if (gamepad1.dpad_left && tunetime1.milliseconds() >= 300){
-            currentPos -= 5;
-            angle_adjuster.setPosition(currentPos);
-            tunetime1.reset();
-        }
-        if (gamepad1.dpad_right && tunetime2.milliseconds() >= 300){
-            currentPos += 5;
-            angle_adjuster.setPosition(currentPos);
-            tunetime2.reset();
-        }
-
-
-
         telemetry.addData("Shooter RPM","%.0f",shooter.getRPM());
 
         telemetry.addData("Servo Position : ","%.2f",currentPos);
-
-        telemetry.addData("Shoter Status : ",lastY);
 
         telemetry.update();
     }
