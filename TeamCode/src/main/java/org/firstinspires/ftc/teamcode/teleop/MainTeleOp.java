@@ -27,6 +27,7 @@ public class MainTeleOp extends OpMode {
 
     private Intake intake;
     private Angle_adjuster angle_adjuster;
+    private double currentPos = 0;
 
     private ElapsedTime timer;
 
@@ -57,7 +58,6 @@ public class MainTeleOp extends OpMode {
         feeder = new Feeder(robot);
         intake = new Intake(robot);
         angle_adjuster = new Angle_adjuster(robot);
-
         telemetry.addData(
                 "Status",
                 "Initialized"
@@ -92,7 +92,7 @@ public class MainTeleOp extends OpMode {
 
         telemetry.addData("Shooter RPM","%.0f",shooter.getRPM());
 
-        telemetry.addData("Servo Position : ","%.2f",angle_adjuster.getposition());
+        telemetry.addData("Servo Position : ","%.2f",currentPos);
 
         telemetry.update();
     }
