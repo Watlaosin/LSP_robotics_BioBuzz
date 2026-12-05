@@ -29,6 +29,8 @@ public class MainTeleOp extends OpMode {
     private Angle_adjuster angle_adjuster;
     private double currentPos = 0;
 
+    private ElapsedTime timer;
+
     @Override
     public void init() {
 
@@ -68,6 +70,25 @@ public class MainTeleOp extends OpMode {
     public void loop() {
 
         drive.drive(gamepad1);
+
+        if (gamepad1.a) {
+            intake.intake();
+        }
+        else {
+            intake.stop();
+        }
+        if (gamepad1.b){
+            intake.setPower(1.0);
+            }
+        else {
+            intake.stop();
+        }
+        if (gamepad1.y){
+            angle_adjuster.setPosition(135);
+        }
+        if (gamepad1.x){
+            angle_adjuster.setPosition(-62);
+        }
 
         telemetry.addData("Shooter RPM","%.0f",shooter.getRPM());
 

@@ -21,6 +21,8 @@ public class RobotHardware {
     //public final Servo SnapServo;
     //public final Servo ShooterBoost;
 
+    //public final CRServo turretAdjusterServo;
+
     public RobotHardware(
             HardwareMap hardwareMap,
             RobotConfig config
