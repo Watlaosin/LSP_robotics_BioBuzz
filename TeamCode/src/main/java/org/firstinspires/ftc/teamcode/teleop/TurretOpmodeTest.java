@@ -1,4 +1,4 @@
-/*package org.firstinspires.ftc.teamcode.teleop;
+package org.firstinspires.ftc.teamcode.teleop;
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
@@ -164,4 +164,4 @@ public class TurretOpmodeTest extends OpMode {
         turret.stop();
         limelight.stop();
     }
-}*/
+}
