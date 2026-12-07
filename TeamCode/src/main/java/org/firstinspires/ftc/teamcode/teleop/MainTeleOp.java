@@ -315,7 +315,7 @@ public abstract class MainTeleOp extends OpMode {
             softStopStatus = "STOPPED_MAX (+90°)";
         }
 
-        telemetry.addData("Alliance", getAlliance());
+        //telemetry.addData("Alliance", getAlliance());
         telemetry.addData("Shooter RPM", "%.0f", shooter.getRPM());
         telemetry.addData("Shooter Target RPM", "%.0f", targetShooterRPM);
         telemetry.addData("Feeder Target RPM", "%.0f", targetFeederRPM);
@@ -326,11 +326,11 @@ public abstract class MainTeleOp extends OpMode {
         telemetry.addData("Soft Stop Status", softStopStatus);
         telemetry.addData("Timeout Direction", turret.isTimedOut() ? turret.getTimedOutDirection() : 0);
         telemetry.addData("Manual Override Active", overrideLimits);
-        telemetry.addData("Angle Adjuster Status", isAngleAdjusterActive ? String.format(Locale.US, "ACTIVE (%.2f)", angleAdjusterPos) : "DEFAULT (0.00)");
-        telemetry.addData("Servo Position : ", "%.2f", angle_adjuster.getposition());
-        telemetry.addData("Shoter Status : ", lastY);
-        telemetry.addData("Boost Cycles : ", shooterBoost.getBoostCycles());
-        telemetry.addData("Boost Active : ", shooterBoost.isLooping());
+        //telemetry.addData("Angle Adjuster Status", isAngleAdjusterActive ? String.format(Locale.US, "ACTIVE (%.2f)", angleAdjusterPos) : "DEFAULT (0.00)");
+        //telemetry.addData("Servo Position : ", "%.2f", angle_adjuster.getposition());
+        //telemetry.addData("Shoter Status : ", lastY);
+        //telemetry.addData("Boost Cycles : ", shooterBoost.getBoostCycles());
+        //telemetry.addData("Boost Active : ", shooterBoost.isLooping());
 
         telemetry.update();
     }

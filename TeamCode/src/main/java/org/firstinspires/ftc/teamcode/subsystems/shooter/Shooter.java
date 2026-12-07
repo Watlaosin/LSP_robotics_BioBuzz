@@ -12,8 +12,9 @@ public class Shooter {
 
     private double P = 0;
     private double F = 0;
+    private double kS = 0.0862, kV, kP;
 
-    public PIDFCoefficients pidfCoefficients = new PIDFCoefficients(P,0,0,F);
+    public PIDFCoefficients pidfCoefficients = new PIDFCoefficients(P, 0, 0, F);
     private static final double TICKS_PER_REV = 28.0;
 
     private final DcMotorEx turretShooterMotor;
@@ -31,18 +32,18 @@ public class Shooter {
         );
 
         turretShooterMotor.setMode(
-                DcMotor.RunMode.RUN_USING_ENCODER
+                DcMotor.RunMode.RUN_WITHOUT_ENCODER
         );
     }
 
     public void setRPM(double rpm) {
-        double ticksPerSecond = rpm*TICKS_PER_REV/60;
+        double ticksPerSecond = rpm * TICKS_PER_REV / 60;
         turretShooterMotor.setVelocity(ticksPerSecond);
     }
 
     public double getRPM() {
         double tickPerSecond = turretShooterMotor.getVelocity();
-        return Math.abs(tickPerSecond*60/TICKS_PER_REV);
+        return Math.abs(tickPerSecond * 60 / TICKS_PER_REV);
     }
 
     public void setPF(double newP, double newF) {
@@ -53,6 +54,14 @@ public class Shooter {
                 DcMotor.RunMode.RUN_USING_ENCODER,
                 pidfCoefficients
         );
+    }
+
+    public void setMotorPower(double power) {
+        turretShooterMotor.setPower(power);
+    }
+
+    public double getTicksPerSeconds() {
+        return turretShooterMotor.getVelocity();
     }
 
     public void stop() {
