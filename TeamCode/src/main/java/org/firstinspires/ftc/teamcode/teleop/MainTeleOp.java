@@ -114,7 +114,7 @@ public abstract class MainTeleOp extends OpMode {
                 Limelight3A.class, "limelight"
         );
         limelight.start();
-        limelight.setPollRateHz(50);
+        limelight.setPollRateHz(100);
         limelight.pipelineSwitch(0);
 
         telemetry.addData(

@@ -32,7 +32,7 @@ public class Shooter {
         );
 
         turretShooterMotor.setMode(
-                DcMotor.RunMode.RUN_WITHOUT_ENCODER
+                DcMotor.RunMode.RUN_USING_ENCODER
         );
     }
 
