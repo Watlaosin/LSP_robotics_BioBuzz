@@ -6,6 +6,7 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.teamcode.config.RobotConfig;
+import org.firstinspires.ftc.teamcode.subsystems.feeder.SnapServo;
 
 public class RobotHardware {
 
@@ -23,6 +24,8 @@ public class RobotHardware {
     public final CRServo IntakeServo;
 
     public final Servo AngleAdjuster;
+    public final Servo SnapServo;
+    public final Servo ShooterBoost;
 
     public final CRServo turretAdjusterServo;
 
@@ -103,6 +106,18 @@ public class RobotHardware {
                 CRServo.class,
                 config.getString("robot.TURRET_ADJUSTER_SERVO_NAME",
                         "tas")
+        );
+
+        SnapServo = hardwareMap.get(
+                Servo.class,
+                config.getString("Robot.SNAP_SERVO_INTAKE_NAME",
+                        "snap")
+        );
+
+        ShooterBoost = hardwareMap.get(
+                Servo.class,
+                config.getString("Robot.SHOOTER_BOOST_SERVO_NAME",
+                        "boost")
         );
 
 

@@ -1,4 +1,4 @@
-/*package org.firstinspires.ftc.teamcode.subsystems.feeder;
+package org.firstinspires.ftc.teamcode.subsystems.feeder;
 
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
@@ -7,8 +7,8 @@ import com.qualcomm.robotcore.util.Range;
 import org.firstinspires.ftc.teamcode.hardware.RobotHardware;
 
 public class ShooterBoost {
-    private static final double LEFT_DEG = -13.0;
-    private static final double RIGHT_DEG = 55.0;
+    private static final double LEFT_DEG = -30.0;
+    private static final double RIGHT_DEG = 59.0;
 
     private static final double MIN_POS = 0.0;
     private static final double MAX_POS = 1.0;
@@ -16,18 +16,19 @@ public class ShooterBoost {
     // Timing and cycle limits
     private static final double BOOST_INTERVAL_SECONDS = 0.2;
     private static final int MIN_CYCLES = 1;
-    private static final int MAX_CYCLES = 5;
+    private static final int MAX_CYCLES = 100;
 
     private final Servo shooterBoost;
     private final ElapsedTime boostTimer = new ElapsedTime();
 
-    private int targetCycles = 1; // Adjustable between 1 and 5
+    private int targetCycles = 90; // Adjustable between 1 and 100
     private int completedCycles = 0;
     private boolean isBoostExtended = false;
     private boolean isBoostLooping = false;
 
     public ShooterBoost(RobotHardware hardware) {
         shooterBoost = hardware.ShooterBoost;
+        setPosition(0);
     }
 
     public void setPosition(double degree) {
@@ -99,6 +100,7 @@ public class ShooterBoost {
                 // Stop if we've finished the target number of cycles
                 if (completedCycles >= targetCycles) {
                     isBoostLooping = false;
+                    setPosition(0);
                 }
             } else {
                 // Push out for the next cycle
@@ -108,4 +110,4 @@ public class ShooterBoost {
             }
         }
     }
-} */
+}

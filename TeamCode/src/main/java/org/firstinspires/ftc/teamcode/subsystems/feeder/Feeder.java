@@ -29,11 +29,11 @@ public class Feeder {
         );
 
         FeederMotorTop.setZeroPowerBehavior(
-                DcMotor.ZeroPowerBehavior.BRAKE
+                DcMotor.ZeroPowerBehavior.FLOAT
         );
 
         FeederMotorBottom.setZeroPowerBehavior(
-                DcMotor.ZeroPowerBehavior.BRAKE
+                DcMotor.ZeroPowerBehavior.FLOAT
         );
 
         FeederMotorTop.setMode(

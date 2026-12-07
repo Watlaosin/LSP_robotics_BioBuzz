@@ -9,24 +9,32 @@ import org.firstinspires.ftc.teamcode.config.RobotConfig;
 import org.firstinspires.ftc.teamcode.hardware.RobotHardware;
 import org.firstinspires.ftc.teamcode.subsystems.shooter.Turret;
 
-@TeleOp(name = "Turret PD Test", group = "Testing")
+@TeleOp(name = "Turret PD & Angle Limit Test", group = "Testing")
 public class TurretOpmodeTest extends OpMode {
 
     private RobotHardware robot;
     private Turret turret;
     private Limelight3A limelight;
 
-    private boolean tuningKP = true;
+    private enum TuneTarget {
+        KP,
+        KD,
+        SPEED
+    }
+
+    private TuneTarget currentTuneTarget = TuneTarget.KP;
 
     private final double[] stepSizes = {
             0.00001,
             0.00010,
             0.00100,
             0.01000,
-            0.10000
+            0.10000,
+            1.00000,
+            10.00000
     };
 
-    private int stepIndex = 0;
+    private int stepIndex = 2; // Default to 0.00100
 
     private boolean lastLeft;
     private boolean lastRight;
@@ -70,51 +78,67 @@ public class TurretOpmodeTest extends OpMode {
 
         updateTuning();
 
-        LLResult result = limelight.getLatestResult();
+        // Gamepad controls for manual override and re-zeroing
+        if (gamepad2.x || gamepad1.back) {
+            turret.resetAngle();
+        }
 
-        boolean valid =
-                result != null && result.isValid();
+        boolean overrideLimits = gamepad2.left_bumper || gamepad1.left_bumper;
 
-        if (valid) {
-            turret.update(result);// <-- replace with your Turret update/power method
+        double manualPower = -gamepad2.right_stick_x;
+        if (Math.abs(manualPower) > 0.05) {
+            turret.setPower(manualPower, overrideLimits);
         } else {
-            turret.stop(); // keeps turret from spinning wildly when target is lost
+            LLResult result = limelight.getLatestResult();
+            boolean valid = result != null && result.isValid();
+
+            if (valid) {
+                turret.update(result);
+            } else {
+                turret.stop();
+            }
+
+            telemetry.addData("Target Valid", valid);
+            if (valid) {
+                telemetry.addData("TX", "%.5f", result.getTx());
+                telemetry.addData("TY", "%.5f", result.getTy());
+            }
         }
 
-        // Vision telemetry
-        telemetry.addData("Target Valid", valid);
+        // PD & Angle Limit Telemetry
+        telemetry.addLine("------ PD & ANGLE LIMIT TUNING ------");
 
-        if (valid) {
-            telemetry.addData("TX", "%.5f", result.getTx());
-            telemetry.addData("TY", "%.5f", result.getTy());
-        }
-
-        // PD telemetry
-        telemetry.addLine("------ PD TUNING ------");
-
-        telemetry.addData(
-                "Selected", tuningKP ? "kP" : "kD"
-        );
-
+        telemetry.addData("Selected Gain/Param", currentTuneTarget.name());
         telemetry.addData("kP", "%.5f", turret.getKP());
         telemetry.addData("kD", "%.5f", turret.getKD());
+        telemetry.addData("Speed (deg/s)", "%.1f", Turret.TURRET_SPEED_DEG_PER_SEC);
+        telemetry.addData("Step Size", "%.5f", stepSizes[stepIndex]);
 
-        telemetry.addData(
-                "Step Size", "%.5f", stepSizes[stepIndex]
-        );
+        telemetry.addLine("------ TURRET STATE ------");
+        telemetry.addData("Estimated Angle", "%.1f°", turret.getEstimatedAngle());
+        telemetry.addData("Last Applied Power", "%.2f", turret.getLastAppliedPower());
+        telemetry.addData("Soft Stop Min (-90°)", turret.isAtMinLimit());
+        telemetry.addData("Soft Stop Max (+90°)", turret.isAtMaxLimit());
+        telemetry.addData("Continuous Run Time (s)", "%.2f", turret.getContinuousRunTimeSec());
+        telemetry.addData("Timed Out Direction", turret.getTimedOutDirection());
+        telemetry.addData("Manual Override Active", overrideLimits);
 
         telemetry.update();
     }
 
     private void updateTuning() {
 
-        // Select gain
+        // Select parameter to tune
         if (gamepad1.a) {
-            tuningKP = true;
+            currentTuneTarget = TuneTarget.KP;
         }
 
         if (gamepad1.b) {
-            tuningKP = false;
+            currentTuneTarget = TuneTarget.KD;
+        }
+
+        if (gamepad1.dpad_up) {
+            currentTuneTarget = TuneTarget.SPEED;
         }
 
         // Change step size
@@ -134,20 +158,24 @@ public class TurretOpmodeTest extends OpMode {
         // Increase selected gain
         if (gamepad1.dpad_right && !lastRight) {
 
-            if (tuningKP) {
+            if (currentTuneTarget == TuneTarget.KP) {
                 turret.setKP(turret.getKP() + step);
-            } else {
+            } else if (currentTuneTarget == TuneTarget.KD) {
                 turret.setKD(turret.getKD() + step);
+            } else if (currentTuneTarget == TuneTarget.SPEED) {
+                Turret.TURRET_SPEED_DEG_PER_SEC += step;
             }
         }
 
         // Decrease selected gain
         if (gamepad1.dpad_left && !lastLeft) {
 
-            if (tuningKP) {
+            if (currentTuneTarget == TuneTarget.KP) {
                 turret.setKP(turret.getKP() - step);
-            } else {
+            } else if (currentTuneTarget == TuneTarget.KD) {
                 turret.setKD(turret.getKD() - step);
+            } else if (currentTuneTarget == TuneTarget.SPEED) {
+                Turret.TURRET_SPEED_DEG_PER_SEC = Math.max(0, Turret.TURRET_SPEED_DEG_PER_SEC - step);
             }
         }
 
