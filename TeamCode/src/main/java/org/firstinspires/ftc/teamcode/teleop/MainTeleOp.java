@@ -176,7 +176,7 @@ public abstract class MainTeleOp extends OpMode {
 
         // --- SHOOTER CONTROL ---
         if (lastY) {
-            shooter.setRPM(targetShooterRPM);
+            shooter.setMotorRPM(targetShooterRPM);
         } else {
             shooter.stop();
         }

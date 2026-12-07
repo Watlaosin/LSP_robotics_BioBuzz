@@ -9,7 +9,7 @@ import org.firstinspires.ftc.teamcode.subsystems.drive.DriveInputProcessor;
 import org.firstinspires.ftc.teamcode.subsystems.drive.MecanumDrive;
 import org.firstinspires.ftc.teamcode.subsystems.shooter.Shooter;
 
-@TeleOp
+@TeleOp(name = "kSTuner", group = "Testing")
 public class kSTuner extends OpMode {
 
     private RobotHardware robot;

@@ -12,7 +12,7 @@ public class Shooter {
 
     private double P = 0;
     private double F = 0;
-    private double kS = 0.0862, kV, kP;
+    private double kS = 0.0862, kV = 0.000154, kP = 0.001050;
 
     public PIDFCoefficients pidfCoefficients = new PIDFCoefficients(P, 0, 0, F);
     private static final double TICKS_PER_REV = 28.0;
@@ -58,6 +58,14 @@ public class Shooter {
 
     public void setMotorPower(double power) {
         turretShooterMotor.setPower(power);
+    }
+    public void setMotorRPM(double targetRPM) {
+        double error = targetRPM - getRPM();
+        double ff = (kV * targetRPM) + kS;
+        double fb = error * kP;
+        double power = ff + fb;
+
+        setMotorPower(power);
     }
 
     public double getTicksPerSeconds() {

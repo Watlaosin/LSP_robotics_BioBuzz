@@ -15,7 +15,7 @@ public class kVTuner extends OpMode {
     private Shooter shooter;
     double[] increments = {0.000001, 0.00001, 0.0001, 0.001, 0.01};
     int incrementIdx = 4; //it starts at 0.001 na
-    public double kV = 0.000154;
+    public double kV = 0;
     public double kS = 0.0862;
     public double goalRPM = 2500;
 
@@ -68,7 +68,7 @@ public class kVTuner extends OpMode {
         shooter.setMotorPower(power);
 
         telemetry.addData("Step", "%.6f", currentStep);
-        telemetry.addData("kS", "%.6f", kV);
+        telemetry.addData("kV", "%.6f", kV);
         telemetry.addData("Shooter RPM", "%.0f", shooter.getRPM());
         telemetry.addData("Ticks per Sec", shooter.getTicksPerSeconds());
     }
