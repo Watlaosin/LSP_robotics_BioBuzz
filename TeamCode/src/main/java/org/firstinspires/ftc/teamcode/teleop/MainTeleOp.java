@@ -51,8 +51,6 @@ public abstract class MainTeleOp extends OpMode {
     private boolean lastY = false;
     private boolean lastA = false;
     private boolean isIntakeToggled = false;
-    private boolean lastB = false;
-    private boolean isBToggled = false;
     private boolean lastX = false;
     private boolean isXToggled = false;
     private boolean isSingleSnapActive = false;
@@ -64,6 +62,8 @@ public abstract class MainTeleOp extends OpMode {
     private boolean lastGamepad2RightBumper = false;
     private boolean isAngleAdjusterActive = false;
     private boolean lastGamepad2LeftBumper = false;
+    private boolean isAutoShooterRPMMode = true;
+    private boolean lastGamepad2B = false;
     private double angleAdjusterPos = 0.0;
     private ElapsedTime waitTimer = new ElapsedTime();
     private ElapsedTime presstimer = new ElapsedTime();
@@ -138,6 +138,13 @@ public abstract class MainTeleOp extends OpMode {
     @Override
     public void start() {
         turret.resetTimer();
+
+        if (Turret.hasAutoRun) {
+            turret.setEstimatedAngle(Turret.autoEndAngleDeg);
+        } else {
+            turret.resetAngle();
+        }
+
         angle_adjuster.setPosition(0);
         currentPos = 0;
     }
@@ -198,11 +205,7 @@ public abstract class MainTeleOp extends OpMode {
             presstimer.reset();
         }
 
-        // Toggle B button: Both Top & Bottom Feeder (300 RPM) + Intake Servo (no shooter)
-        if (gamepad1.b && !lastB) {
-            isBToggled = !isBToggled;
-        }
-        lastB = gamepad1.b;
+        // Toggle B button: Both Top & Bottom Feeder (300 RPM) + Intake Servo (no shooter
 
         // Toggle A button: Bottom Feeder (300 RPM) + Intake Servo
         if (gamepad1.a && !lastA) {
@@ -233,7 +236,11 @@ public abstract class MainTeleOp extends OpMode {
 
         // --- SHOOTER CONTROL ---
         if (lastY) {
-            shooter.setMotorRPM(calculatedRPM);
+            if (isAutoShooterRPMMode && Double.isFinite(calculatedRPM)) {
+                shooter.setMotorRPM(calculatedRPM);
+            } else {
+                shooter.setMotorRPM(targetShooterRPM);
+            }
         } else {
             shooter.stop();
         }
@@ -245,40 +252,38 @@ public abstract class MainTeleOp extends OpMode {
         lastX = gamepad1.x;
 
         // --- FEEDER (TOP & BOTTOM) & INTAKE CONTROL ---
-        if (isBToggled) {
+        if (gamepad1.b) {
             feeder.setRPM_Top(targetFeederRPM);
         } else {
             feeder.setRPM_Top(0);
         }
 
         if (gamepad1.dpad_down) {
-            // Hold D-Pad Down: Reverse BOTH Intake Servo and Bottom Feeder Motor
             intake.outtake();
             feeder.setRPM_Bottom(-targetFeederRPM);
+
         } else if (gamepad1.dpad_up) {
-            // Hold D-Pad Up: Reverse ONLY Intake Servo
             intake.outtake();
 
-            if (isBToggled || isIntakeToggled || (isSnapLooping && waitTimer.seconds() >= 0.2)) {
-                feeder.setRPM_Bottom(targetFeederRPM);
-            } else {
-                feeder.setRPM_Bottom(0);
-            }
-        } else {
-            // Normal Toggle Behavior
-            if (isBToggled || isIntakeToggled || (isSnapLooping && waitTimer.seconds() >= 0.2)) {
+            if (isIntakeToggled || (isSnapLooping && waitTimer.seconds() >= 0.2)) {
                 feeder.setRPM_Bottom(targetFeederRPM);
             } else {
                 feeder.setRPM_Bottom(0);
             }
 
-            if (isBToggled || isIntakeToggled || isXToggled || (isSnapLooping && waitTimer.seconds() >= 0.2)) {
+        } else {
+            if (isIntakeToggled || (isSnapLooping && waitTimer.seconds() >= 0.2)) {
+                feeder.setRPM_Bottom(targetFeederRPM);
+            } else {
+                feeder.setRPM_Bottom(0);
+            }
+
+            if (isIntakeToggled || isXToggled || (isSnapLooping && waitTimer.seconds() >= 0.2)) {
                 intake.intake();
             } else {
                 intake.stop();
             }
         }
-
         //press lb to start the loop, press again to stop okie?
         if (gamepad1.left_bumper && !lastLeftBumper) {
             isSnapLooping = !isSnapLooping;
@@ -391,6 +396,13 @@ public abstract class MainTeleOp extends OpMode {
             angle_adjuster.setRawPosition(angleAdjusterPos);
         }
 
+        // --- GAMEPAD 2: SHOOTER RPM MODE TOGGLE ---
+        // Toggle Shooter RPM Mode (Auto AprilTag HIVE vs Manual targetShooterRPM) with Gamepad 2 B
+        if (gamepad2.b && !lastGamepad2B) {
+            isAutoShooterRPMMode = !isAutoShooterRPMMode;
+        }
+        lastGamepad2B = gamepad2.b;
+
         String softStopStatus = "OK";
         if (turret.isAtMinLimit()) {
             softStopStatus = "STOPPED_MIN (-90°)";
@@ -399,6 +411,7 @@ public abstract class MainTeleOp extends OpMode {
         }
 
         //telemetry.addData("Alliance", getAlliance());
+        telemetry.addData("Shooter RPM Mode", isAutoShooterRPMMode ? "AUTO (AprilTag HIVE)" : "MANUAL (" + String.format(Locale.US, "%.0f", targetShooterRPM) + " RPM)");
         telemetry.addData("Shooter RPM", "%.0f", shooter.getRPM());
         telemetry.addData("Shooter Target RPM", "%.0f", targetShooterRPM);
         telemetry.addData("Feeder Target RPM", "%.0f", targetFeederRPM);

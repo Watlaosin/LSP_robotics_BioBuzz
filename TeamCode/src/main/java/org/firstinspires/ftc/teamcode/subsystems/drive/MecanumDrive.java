@@ -44,8 +44,8 @@ public class MecanumDrive {
                 1.0
         );
 
-        // Reduce turning speed.
-        turn *= 0.5;
+        // Full turning speed (100% power)
+        turn *= 1.0;
 
         double frontLeftPower =
                 (-y + x) + turn;
