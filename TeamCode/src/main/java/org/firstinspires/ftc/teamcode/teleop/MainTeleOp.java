@@ -17,6 +17,9 @@ import org.firstinspires.ftc.teamcode.subsystems.intake.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.shooter.Angle_adjuster;
 import org.firstinspires.ftc.teamcode.subsystems.shooter.Shooter;
 import org.firstinspires.ftc.teamcode.subsystems.shooter.Turret;
+import org.firstinspires.ftc.teamcode.subsystems.shooter.HiveTracker;
+import org.firstinspires.ftc.teamcode.subsystems.shooter.ShotCalculator;
+import org.firstinspires.ftc.teamcode.subsystems.intake.IntakeArm;
 
 import java.util.Locale;
 
@@ -34,6 +37,7 @@ public abstract class MainTeleOp extends OpMode {
     private Angle_adjuster angle_adjuster;
     private SnapServo snapServo;
     private ShooterBoost shooterBoost;
+    private HiveTracker hiveTracker;
     private double currentPos = 0;
     private boolean isSnapLooping = false;
     private boolean lastLeftBumper = false;
@@ -53,6 +57,7 @@ public abstract class MainTeleOp extends OpMode {
     private boolean isXToggled = false;
     private boolean isSingleSnapActive = false;
     private ElapsedTime snapSingleTimer = new ElapsedTime();
+    private ShotCalculator shotCalculator;
 
     // Gamepad 2 controls
     private boolean isTurretManualMode = false;
@@ -67,6 +72,7 @@ public abstract class MainTeleOp extends OpMode {
     private ElapsedTime tunetime2 = new ElapsedTime();
 
     private ElapsedTime timer = new ElapsedTime();
+
 
     //Arm's stuff
     private Limelight3A limelight;
@@ -101,6 +107,8 @@ public abstract class MainTeleOp extends OpMode {
         angle_adjuster = new Angle_adjuster(robot);
         snapServo = new SnapServo(robot);
         shooterBoost = new ShooterBoost(robot);
+        hiveTracker = new HiveTracker();
+        shotCalculator = new ShotCalculator();
 
         //turret stuff
         turret = new Turret(robot);
@@ -110,12 +118,14 @@ public abstract class MainTeleOp extends OpMode {
         turret.setKD(0.00004);
         timer.reset();
 
+        currentPos = angle_adjuster.getposition();
+
         limelight = hardwareMap.get(
                 Limelight3A.class, "limelight"
         );
-        limelight.start();
         limelight.setPollRateHz(100);
         limelight.pipelineSwitch(0);
+        limelight.start();
 
         telemetry.addData(
                 "Status",
@@ -128,10 +138,47 @@ public abstract class MainTeleOp extends OpMode {
     @Override
     public void start() {
         turret.resetTimer();
+        angle_adjuster.setPosition(0);
+        currentPos = 0;
     }
 
     @Override
     public void loop() {
+        LLResult result = limelight.getLatestResult();
+
+        hiveTracker.update(result, getAlliance());
+
+        ShotCalculator.Settings settings = null;
+
+        if (hiveTracker.hasTarget()) {
+            settings = shotCalculator.calculate(
+                    hiveTracker.getDistance()
+            );
+        }
+
+        telemetry.addData("HIVE Valid",
+                hiveTracker.hasTarget());
+
+        telemetry.addData("HIVE Tag",
+                hiveTracker.getTagId());
+
+        telemetry.addData("HIVE Distance (m)",
+                "%.3f", hiveTracker.getDistance());
+
+        telemetry.addData("HIVE TX",
+                "%.2f", hiveTracker.getTx());
+
+        if (settings != null) {
+
+            telemetry.addData("Calculated RPM",
+                    "%.0f", settings.rpm);
+
+            telemetry.addData("Calculated Hood",
+                    "%.3f", settings.servoPosition);
+
+        } else {
+            telemetry.addLine("No calibrated settings");
+        }
 
         drive.drive(gamepad1);
 
@@ -244,6 +291,17 @@ public abstract class MainTeleOp extends OpMode {
 
         shooterBoost.loopBoostServo();
 
+        if (gamepad1.right_bumper && tunetime1.milliseconds() > 500){
+            currentPos += 0.1;
+            angle_adjuster.setPosition(currentPos);
+            tunetime1.reset();
+        }
+        if (gamepad1.right_trigger > 0.2 && tunetime2.milliseconds() > 500){
+            currentPos -= 0.1;
+            angle_adjuster.setPosition(currentPos);
+            tunetime2.reset();
+        }
+
         // --- GAMEPAD 2: TURRET CONTROL ---
         // Toggle Turret Mode (Auto Limelight vs Manual Joystick) with Gamepad 2 Right Bumper
         if (gamepad2.right_bumper && !lastGamepad2RightBumper) {
@@ -267,7 +325,6 @@ public abstract class MainTeleOp extends OpMode {
             }
         } else {
             // Auto Limelight Mode
-            LLResult result = limelight.getLatestResult();
             boolean valid = result != null && result.isValid();
 
             if (valid) {
@@ -324,8 +381,9 @@ public abstract class MainTeleOp extends OpMode {
         telemetry.addData("Turret Angle", "%.1f°", turret.getEstimatedAngle());
         telemetry.addData("Turret Applied Power", "%.2f", turret.getLastAppliedPower());
         telemetry.addData("Soft Stop Status", softStopStatus);
-        telemetry.addData("Timeout Direction", turret.isTimedOut() ? turret.getTimedOutDirection() : 0);
-        telemetry.addData("Manual Override Active", overrideLimits);
+        telemetry.addData("asa angle", "%.2f", currentPos);
+        //telemetry.addData("Timeout Direction", turret.isTimedOut() ? turret.getTimedOutDirection() : 0);
+        //telemetry.addData("Manual Override Active", overrideLimits);
         //telemetry.addData("Angle Adjuster Status", isAngleAdjusterActive ? String.format(Locale.US, "ACTIVE (%.2f)", angleAdjusterPos) : "DEFAULT (0.00)");
         //telemetry.addData("Servo Position : ", "%.2f", angle_adjuster.getposition());
         //telemetry.addData("Shoter Status : ", lastY);

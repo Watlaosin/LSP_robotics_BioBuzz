@@ -26,6 +26,7 @@ public class RobotHardware {
     public final Servo AngleAdjuster;
     public final Servo SnapServo;
     public final Servo ShooterBoost;
+    public final Servo IntakeArmServo;
 
     public final CRServo turretAdjusterServo;
 
@@ -118,6 +119,12 @@ public class RobotHardware {
                 Servo.class,
                 config.getString("Robot.SHOOTER_BOOST_SERVO_NAME",
                         "boost")
+        );
+
+        IntakeArmServo = hardwareMap.get(
+                Servo.class,
+                config.getString("Robot.INTAKE_ARM_NAME",
+                        "arm")
         );
 
 
