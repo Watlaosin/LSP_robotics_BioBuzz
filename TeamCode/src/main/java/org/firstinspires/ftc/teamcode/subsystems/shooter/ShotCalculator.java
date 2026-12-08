@@ -64,4 +64,22 @@ public class ShotCalculator {
 
         return null;
     }
+
+
+    public double calculateRPM(double distance) {
+
+        // Reject invalid distance measurements
+        if (!Double.isFinite(distance)) {
+            return Double.NaN;
+        }
+
+        // Only accept distances within the tested range
+        if (distance < 1.147 || distance > 1.489) {
+            return Double.NaN;
+        }
+
+        // Linear equation
+        return 438.5965 * distance + 2196.9298;
+    }
+
 }

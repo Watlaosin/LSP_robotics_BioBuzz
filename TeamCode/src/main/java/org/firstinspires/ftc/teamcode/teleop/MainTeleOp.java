@@ -147,14 +147,16 @@ public abstract class MainTeleOp extends OpMode {
         LLResult result = limelight.getLatestResult();
 
         hiveTracker.update(result, getAlliance());
-
         ShotCalculator.Settings settings = null;
 
+        double calculatedRPM = Double.NaN;
+
         if (hiveTracker.hasTarget()) {
-            settings = shotCalculator.calculate(
+            calculatedRPM = shotCalculator.calculateRPM(
                     hiveTracker.getDistance()
             );
         }
+        boolean validRPM = Double.isFinite(calculatedRPM);
 
         telemetry.addData("HIVE Valid",
                 hiveTracker.hasTarget());
@@ -170,11 +172,19 @@ public abstract class MainTeleOp extends OpMode {
 
         if (settings != null) {
 
-            telemetry.addData("Calculated RPM",
-                    "%.0f", settings.rpm);
 
-            telemetry.addData("Calculated Hood",
-                    "%.3f", settings.servoPosition);
+            telemetry.addData("HIVE Distance (m)",
+                    "%.3f", hiveTracker.getDistance());
+
+            telemetry.addData("Calculated RPM",
+                    "%.1f", calculatedRPM);
+
+            telemetry.addData("Actual RPM",
+                    "%.1f", shooter.getRPM());
+
+            telemetry.addData("Calculation Valid",
+                    Double.isFinite(calculatedRPM));
+
 
         } else {
             telemetry.addLine("No calibrated settings");
@@ -223,7 +233,7 @@ public abstract class MainTeleOp extends OpMode {
 
         // --- SHOOTER CONTROL ---
         if (lastY) {
-            shooter.setMotorRPM(targetShooterRPM);
+            shooter.setMotorRPM(calculatedRPM);
         } else {
             shooter.stop();
         }
