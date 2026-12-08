@@ -9,6 +9,8 @@ import org.firstinspires.ftc.teamcode.hardware.RobotHardware;
 
 public class Feeder {
 
+    //for Copter's team the feeder motor bottom is the intake.
+
     private static final double TICKS_PER_REV = 537.7;
 
     private final DcMotorEx FeederMotorTop;
@@ -25,7 +27,7 @@ public class Feeder {
         );
 
         FeederMotorBottom.setDirection(
-                DcMotorSimple.Direction.FORWARD
+                DcMotorSimple.Direction.REVERSE
         );
 
         FeederMotorTop.setZeroPowerBehavior(
@@ -67,6 +69,16 @@ public class Feeder {
     }
 
     public void stop() {
+        FeederMotorTop.setPower(0.0);
+        FeederMotorBottom.setPower(0.0);
+    }
+
+    public void stopTop() {
+        FeederMotorTop.setPower(0.0);
+        FeederMotorBottom.setPower(0.0);
+    }
+
+    public void stopBottom() {
         FeederMotorTop.setPower(0.0);
         FeederMotorBottom.setPower(0.0);
     }

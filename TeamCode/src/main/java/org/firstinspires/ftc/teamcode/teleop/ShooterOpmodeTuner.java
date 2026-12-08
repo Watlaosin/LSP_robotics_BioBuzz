@@ -14,8 +14,8 @@ public class ShooterOpmodeTuner extends OpMode {
     private Shooter shooter;
 
     // RPM references
-    private double highRPM = 2500.0;
-    private double lowRPM = 1800.0;
+    private double highRPM = 2500;
+    private double lowRPM = 2000;
     private double targetRPM = highRPM;
 
     // Proposed coefficients
