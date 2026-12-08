@@ -1,3 +1,4 @@
+
 package org.firstinspires.ftc.teamcode.auto;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
@@ -48,7 +49,7 @@ public class FirstAuto extends OpMode {
     private final PoseFactory p = PoseFactory.degrees();
 
     private final Pose startPose =
-            p.of(54.0, 8.0, 90);
+            p.of(54, 8, 90);
 
     private final Pose preFlowerPose1 =
             p.of(30.28, 48.21, 180);
