@@ -251,16 +251,32 @@ public abstract class MainTeleOp extends OpMode {
             feeder.setRPM_Top(0);
         }
 
-        if (isBToggled || isIntakeToggled || (isSnapLooping && waitTimer.seconds() >= 0.2)) {
-            feeder.setRPM_Bottom(targetFeederRPM);
-        } else {
-            feeder.setRPM_Bottom(0);
-        }
+        if (gamepad1.dpad_down) {
+            // Hold D-Pad Down: Reverse BOTH Intake Servo and Bottom Feeder Motor
+            intake.outtake();
+            feeder.setRPM_Bottom(-targetFeederRPM);
+        } else if (gamepad1.dpad_up) {
+            // Hold D-Pad Up: Reverse ONLY Intake Servo
+            intake.outtake();
 
-        if (isBToggled || isIntakeToggled || isXToggled || (isSnapLooping && waitTimer.seconds() >= 0.2)) {
-            intake.intake();
+            if (isBToggled || isIntakeToggled || (isSnapLooping && waitTimer.seconds() >= 0.2)) {
+                feeder.setRPM_Bottom(targetFeederRPM);
+            } else {
+                feeder.setRPM_Bottom(0);
+            }
         } else {
-            intake.stop();
+            // Normal Toggle Behavior
+            if (isBToggled || isIntakeToggled || (isSnapLooping && waitTimer.seconds() >= 0.2)) {
+                feeder.setRPM_Bottom(targetFeederRPM);
+            } else {
+                feeder.setRPM_Bottom(0);
+            }
+
+            if (isBToggled || isIntakeToggled || isXToggled || (isSnapLooping && waitTimer.seconds() >= 0.2)) {
+                intake.intake();
+            } else {
+                intake.stop();
+            }
         }
 
         //press lb to start the loop, press again to stop okie?
@@ -280,7 +296,7 @@ public abstract class MainTeleOp extends OpMode {
         }
 
         //adjust shooterBoost cycles (1 - 5) with dpad up/down, press rb to run
-        if (gamepad1.dpad_up && !lastDpadUp) {
+        /*if (gamepad1.dpad_up && !lastDpadUp) {
             shooterBoost.increaseCycles();
         }
         lastDpadUp = gamepad1.dpad_up;
@@ -299,7 +315,7 @@ public abstract class MainTeleOp extends OpMode {
         }
         lastRightBumper = gamepad1.right_bumper;
 
-        shooterBoost.loopBoostServo();
+        shooterBoost.loopBoostServo(); */
 
         if (gamepad1.right_bumper && tunetime1.milliseconds() > 500){
             currentPos += 0.1;

@@ -21,6 +21,10 @@ public class Intake {
         setPower(1.0);
     }
 
+    public void outtake(){
+        setPower(-1.0);
+    }
+
     public void stop(){
         setPower(0.0);
     }
