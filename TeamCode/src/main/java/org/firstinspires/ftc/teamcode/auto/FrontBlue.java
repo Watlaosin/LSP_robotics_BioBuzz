@@ -41,7 +41,7 @@ public class FrontBlue extends OpMode {
     private static final double ARM_UP = 190;
 
     // Poses
-    private PoseFactory p = PoseFactory.degrees();
+    private final PoseFactory p = PoseFactory.degrees();
     private final Pose startPose = p.of(84.7, 132.6, 270);
     private final Pose exitPrepPose = p.of(118.13, 94.42, 270);
     private final Pose exitPose = p.of(130.19, 44.77, 270);
