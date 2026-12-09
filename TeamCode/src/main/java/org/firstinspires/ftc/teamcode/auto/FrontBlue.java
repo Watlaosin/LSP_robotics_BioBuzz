@@ -23,7 +23,7 @@ import org.firstinspires.ftc.teamcode.subsystems.intake.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.intake.IntakeArm;
 import org.firstinspires.ftc.teamcode.subsystems.shooter.Shooter;
 
-@Autonomous(name="BlueFront")
+@Autonomous(name="Front Blue")
 public class FrontBlue extends OpMode {
     private Follower follower;
     private RobotHardware robot;
@@ -45,8 +45,8 @@ public class FrontBlue extends OpMode {
     private final PoseFactory p = PoseFactory.degrees();
     // needs confirmation
     private final Pose startPose = p.of(84.7, 132.6, 270);
-    private final Pose exitPrepPose = p.of(118.13, 94.42, 270);
-    private final Pose exitPose = p.of(130.19, 44.77, 270);
+    private final Pose parkPrepPose = p.of(118.13, 94.42, 270);
+    private final Pose parkPose = p.of(130.19, 44.77, 270);
 
     @Override
     public void init() {
@@ -88,15 +88,15 @@ public class FrontBlue extends OpMode {
             waitMs(4000),
 
             instant(() -> follower.follow(
-                line(startPose, exitPrepPose)
-                        .constant(exitPrepPose)
+                line(startPose, parkPrepPose)
+                        .constant(parkPrepPose)
             )),
 
             waitUntil(() -> !follower.isBusy()),
 
             instant(() -> follower.follow(
-                line(exitPrepPose, exitPose)
-                        .constant(exitPose)
+                line(parkPrepPose, parkPose)
+                        .constant(parkPose)
             )),
 
             waitUntil(() -> !follower.isBusy()),
@@ -116,6 +116,38 @@ public class FrontBlue extends OpMode {
 
     @Override
     public void loop() {
+        follower.update();
+        Scheduler.execute();
 
+        // Update shooter control here if your
+        // Shooter subsystem requires it.
+
+        telemetry.addData("X", "%.2f",
+                follower.pose().x());
+
+        telemetry.addData("Y", "%.2f",
+                follower.pose().y());
+
+        telemetry.addData("Heading", "%.2f",
+                Math.toDegrees(
+                        follower.pose().heading()
+                ));
+
+        telemetry.addData("Busy",
+                follower.isBusy());
+
+        telemetry.update();
+    }
+
+    @Override
+    public void stop() {
+
+        Scheduler.reset();
+
+        intake.stop();
+        feeder.stop();
+        shooter.stop();
+
+        follower.stop();
     }
 }
