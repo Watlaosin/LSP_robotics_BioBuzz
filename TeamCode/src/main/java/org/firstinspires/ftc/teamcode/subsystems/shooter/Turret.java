@@ -32,16 +32,28 @@ public class Turret {
     public static final double NOMINAL_VOLTAGE = 12.5;
 
     private final CRServo turretAdjusterServo;
+    public static double SEARCH_POWER = 0.35;
+    public static double SEARCH_LIMIT_MARGIN = 15.0;
+
+    private int searchDirection = 1;
+    private boolean searching = false;
+    private boolean searchReversed = false;
+    private boolean searchFinished = false;
+    private int lastTagId = -1;
 
     private Alliance targetAlliance = Alliance.RED;
     private double kD;
     private double kP;
     private double goalX = 0.0;
     private double lastError = 0;
-    private double angleTolerance = 1.5;
+    private double angleTolerance = 0.8;
     private final double MAX_POWER = 1.0;
     private double power = 0;
     private final ElapsedTime timer = new ElapsedTime();
+
+    // Static state fields to persist position between Autonomous and TeleOp
+    public static double autoEndAngleDeg = 0.0;
+    public static boolean hasAutoRun = false;
 
     // State fields for software angle limiting & dead reckoning
     private double estimatedAngle = 0.0;
@@ -89,12 +101,22 @@ public class Turret {
         timedOutDirection = 0;
     }
 
+    public void setEstimatedAngle(double angle) {
+        this.estimatedAngle = Range.clip(angle, MIN_ANGLE_DEG, MAX_ANGLE_DEG);
+    }
+
+    public void saveCurrentAngleForTeleOp() {
+        autoEndAngleDeg = estimatedAngle;
+        hasAutoRun = true;
+    }
+
     public void setPower(double power) {
         setPower(power, false);
     }
 
     public void setPower(double requestedPower, boolean overrideLimits) {
         long now = System.nanoTime();
+
         double deltaTime = 0.0;
         if (lastUpdateTimeNs > 0) {
             deltaTime = (now - lastUpdateTimeNs) / 1e9;
@@ -102,9 +124,16 @@ public class Turret {
         }
         lastUpdateTimeNs = now;
 
+        // NEW: Estimate movement using previously applied power
+        if (deltaTime > 0) {
+            estimatedAngle += lastAppliedPower
+                    * TURRET_SPEED_DEG_PER_SEC
+                    * deltaTime;
+        }
+
+        // Apply safety limits and command the servo
         applyAngleLimits(requestedPower, deltaTime, overrideLimits);
     }
-
     private void applyAngleLimits(double requestedPower, double deltaTime, boolean overrideLimits) {
         double clampedReq = Range.clip(requestedPower, -1.0, 1.0);
         double appliedPower = clampedReq;
@@ -153,11 +182,6 @@ public class Turret {
             lastRunDirection = currentDir;
         }
 
-        // 5. Post-clamp integration and hard angle clamping
-        if (deltaTime > 0) {
-            estimatedAngle += appliedPower * TURRET_SPEED_DEG_PER_SEC * deltaTime;
-        }
-
         if (!overrideLimits) {
             estimatedAngle = Range.clip(estimatedAngle, MIN_ANGLE_DEG, MAX_ANGLE_DEG);
         }
@@ -187,60 +211,142 @@ public class Turret {
     }
 
     public void update(LLResult result) {
+        update(result, false);
+    }
+    public void update(LLResult result, boolean searchEnabled) {
         double deltatime = timer.seconds();
         timer.reset();
 
-        if (result == null || !result.isValid()) {
-            setPower(0.0, false);
+        if (!searchEnabled) {
+            resetSearch();
+        }
+
+        // Stop if camera data is unavailable or stale
+        if (result == null
+                || result.getStaleness() > 150
+                || result.getPipelineIndex() != 0) {
+
+            searching = false;
+            stop();
             lastError = 0;
+            lastTagId = -1;
             return;
         }
 
-        // Find the valid AprilTag for the active alliance closest to the crosshair
         LLResultTypes.FiducialResult bestTag = null;
         double smallestAbsTx = Double.MAX_VALUE;
 
-        List<LLResultTypes.FiducialResult> fiducials = result.getFiducialResults();
-        if (fiducials != null) {
-            for (LLResultTypes.FiducialResult tag : fiducials) {
-                int id = tag.getFiducialId();
-                if (isTargetAllianceTag(id)) {
-                    double absTx = Math.abs(tag.getTargetXDegrees());
-                    if (absTx < smallestAbsTx) {
-                        smallestAbsTx = absTx;
-                        bestTag = tag;
+        if (result.isValid()) {
+            List<LLResultTypes.FiducialResult> fiducials =
+                    result.getFiducialResults();
+
+            if (fiducials != null) {
+                for (LLResultTypes.FiducialResult tag : fiducials) {
+                    int id = tag.getFiducialId();
+
+                    if (isTargetAllianceTag(id)) {
+                        double absTx =
+                                Math.abs(tag.getTargetXDegrees());
+
+                        if (Double.isFinite(absTx)
+                                && absTx < smallestAbsTx) {
+                            smallestAbsTx = absTx;
+                            bestTag = tag;
+                        }
                     }
                 }
             }
         }
 
-        // Stop if no AprilTag for the selected alliance is visible
+        // No matching AprilTag: enter search mode
         if (bestTag == null) {
-            setPower(0.0, false);
             lastError = 0;
+            lastTagId = -1;
+
+            if (searchEnabled) {
+                searchForTag();
+            } else {
+                stop();
+            }
+
             return;
         }
 
+        // AprilTag found: return to normal PD tracking
+        resetSearch();
+
         double error = goalX - bestTag.getTargetXDegrees();
         double pTerm = error * kP;
-
         double dTerm = 0;
-        if (deltatime > 0) {
+
+        // Prevent derivative kick when acquiring a new tag
+        if (deltatime > 0
+                && bestTag.getFiducialId() == lastTagId) {
             dTerm = ((error - lastError) / deltatime) * kD;
         }
 
         double trackingPower;
+
         if (Math.abs(error) < angleTolerance) {
             trackingPower = 0;
         } else {
-            trackingPower = Range.clip(pTerm + dTerm, -MAX_POWER, MAX_POWER);
+            trackingPower = Range.clip(
+                    pTerm + dTerm,
+                    -MAX_POWER,
+                    MAX_POWER
+            );
         }
 
         power = trackingPower;
         setPower(trackingPower, false);
+
         lastError = error;
+        lastTagId = bestTag.getFiducialId();
     }
 
+    private void resetSearch() {
+        searching = false;
+        searchReversed = false;
+        searchFinished = false;
+    }
+
+    private void searchForTag() {
+        if (searchFinished || isTimedOut()) {
+            searching = false;
+            searchFinished = true;
+            stop();
+            return;
+        }
+
+        searching = true;
+
+        double min = MIN_ANGLE_DEG + SEARCH_LIMIT_MARGIN;
+        double max = MAX_ANGLE_DEG - SEARCH_LIMIT_MARGIN;
+
+        boolean reachedEnd =
+                (searchDirection > 0 && estimatedAngle >= max)
+                        || (searchDirection < 0 && estimatedAngle <= min);
+
+        if (reachedEnd) {
+            stop();
+
+            if (searchReversed) {
+                searching = false;
+                searchFinished = true;
+                return;
+            }
+
+            searchDirection *= -1;
+            searchReversed = true;
+            return;
+        }
+
+        setPower(SEARCH_POWER * searchDirection, false);
+    }
+
+    public boolean isSearching() {
+        return searching;
+    }
     // Telemetry and state getters
     public double getEstimatedAngle() {
         return estimatedAngle;
