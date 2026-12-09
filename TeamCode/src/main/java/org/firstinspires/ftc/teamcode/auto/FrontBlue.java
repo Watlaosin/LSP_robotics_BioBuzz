@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.auto;
 import static com.pedropathing.api.Paths.line;
 import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
+import static com.pedropathing.ivy.commands.Commands.waitUntil;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 
 import com.pedropathing.api.PoseFactory;
@@ -42,6 +43,7 @@ public class FrontBlue extends OpMode {
 
     // Poses
     private final PoseFactory p = PoseFactory.degrees();
+    // needs confirmation
     private final Pose startPose = p.of(84.7, 132.6, 270);
     private final Pose exitPrepPose = p.of(118.13, 94.42, 270);
     private final Pose exitPose = p.of(130.19, 44.77, 270);
@@ -90,10 +92,14 @@ public class FrontBlue extends OpMode {
                         .constant(exitPrepPose)
             )),
 
+            waitUntil(() -> !follower.isBusy()),
+
             instant(() -> follower.follow(
                 line(exitPrepPose, exitPose)
                         .constant(exitPose)
             )),
+
+            waitUntil(() -> !follower.isBusy()),
 
             instant(() -> {
                 shooter.stop();
