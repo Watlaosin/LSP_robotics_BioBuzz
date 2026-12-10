@@ -75,13 +75,13 @@ public class FrontRed extends OpMode {
     //Pose for 1 tip
 
     private final Pose point1 =
-            p.of(24,35,90);
+            p.of(22.44,50.23,90);
 
     private final Pose point2 =
-            p.of(24,119,90);
+            p.of(26.98,120.40,90);
 
     private final Pose point3 =
-            p.of(10,119,90);
+            p.of(12.16,119.64,90);
 
 
     // ====================================
@@ -285,12 +285,8 @@ public class FrontRed extends OpMode {
                                 .constant(point3)
                 ),
 
-                instant(() -> shooter.stop())*/
+                instant(() -> shooter.stop())
 
-                drive(
-                        line(startPose, endPose)
-                                .constant(endPose)
-                )
         );
     }
 

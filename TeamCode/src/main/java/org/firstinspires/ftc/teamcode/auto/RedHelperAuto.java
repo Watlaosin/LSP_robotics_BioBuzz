@@ -74,7 +74,7 @@ public class RedHelperAuto extends OpMode {
 
     //Pose for 1 tip
 
-    private final Pose statPoseBack =
+    private final Pose startPoseBack =
             p.of(61,132,270);
 
     private final Pose point1 =
@@ -239,7 +239,7 @@ public class RedHelperAuto extends OpMode {
                 shootingMechanism(),
 
                 drive(
-                        line(startPose, point1)
+                        line(startPoseBack, point1)
                                 .constant(point1)
                 ),
 
