@@ -267,9 +267,11 @@ public abstract class MainTeleOp extends OpMode {
         if (gamepad1.dpad_down) {
             intake.outtake();
             feeder.setRPM_Bottom(-targetFeederRPM);
+            feeder.setRPM_Top(-targetFeederRPM);
 
         } else if (gamepad1.dpad_up) {
             intake.outtake();
+            feeder.setRPM_Bottom(-targetFeederRPM);
 
             if (isIntakeToggled || (isSnapLooping && waitTimer.seconds() >= 0.2)) {
                 feeder.setRPM_Bottom(targetFeederRPM);
