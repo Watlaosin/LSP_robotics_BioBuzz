@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.subsystems.drive;
 
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Gamepad;
 
 import org.firstinspires.ftc.teamcode.hardware.RobotHardware;
@@ -10,18 +11,16 @@ public class MecanumDrive {
     private final RobotHardware hardware;
     private final DriveInputProcessor inputProcessor;
 
-    public MecanumDrive(
-            RobotHardware hardware,
-            DriveInputProcessor inputProcessor
-    ) {
-
+    public MecanumDrive(RobotHardware hardware, DriveInputProcessor inputProcessor) {
         this.hardware = hardware;
         this.inputProcessor = inputProcessor;
-        hardware.frontLeftMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        hardware.frontRightMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        hardware.rearLeftMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        hardware.rearRightMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+
+        hardware.frontLeftMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        hardware.frontRightMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        hardware.rearLeftMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        hardware.rearRightMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
     }
+
 
     public void drive(Gamepad gamepad) {
 
@@ -37,6 +36,9 @@ public class MecanumDrive {
                 1.0
         );
 
+        x = -x;
+        y = -y;
+
         // Rotation only needs right-stick X.
         double turn = inputProcessor.computeX(
                 gamepad.right_stick_x,
@@ -45,7 +47,7 @@ public class MecanumDrive {
         );
 
         // Reduce turning speed.
-        turn *= 1;
+        turn *= 0.5;
 
         double frontLeftPower =
                 (-y + x) + turn;
@@ -83,6 +85,7 @@ public class MecanumDrive {
         frontRightPower /= max;
         rearLeftPower /= max;
         rearRightPower /= max;
+
 
         hardware.frontLeftMotor.setPower(frontLeftPower);
         hardware.frontRightMotor.setPower(frontRightPower);

@@ -38,6 +38,8 @@ public abstract class MainTeleOp extends OpMode {
     private SnapServo snapServo;
     private ShooterBoost shooterBoost;
     private HiveTracker hiveTracker;
+    private IntakeArm intakeArm;
+    private double intakeArmAngle = 0.0;
     private double currentPos = 0;
     private boolean isSnapLooping = false;
     private boolean lastLeftBumper = false;
@@ -47,7 +49,7 @@ public abstract class MainTeleOp extends OpMode {
     private boolean lastDpadLeft = false;
     private boolean lastDpadRight = false;
     private double targetFeederRPM = 300.0;
-    private double targetShooterRPM = 3000.0;
+    private double targetShooterRPM = 2700.0;
     private boolean lastY = false;
     private boolean lastA = false;
     private boolean isIntakeToggled = false;
@@ -58,7 +60,7 @@ public abstract class MainTeleOp extends OpMode {
     private ShotCalculator shotCalculator;
 
     // Gamepad 2 controls
-    private boolean isTurretManualMode = false;
+    private boolean isTurretManualMode = true; //manual when start
     private boolean lastGamepad2RightBumper = false;
     private boolean isAngleAdjusterActive = false;
     private boolean lastGamepad2LeftBumper = false;
@@ -72,6 +74,10 @@ public abstract class MainTeleOp extends OpMode {
     private ElapsedTime tunetime2 = new ElapsedTime();
 
     private ElapsedTime timer = new ElapsedTime();
+    private static final double ANGLE_STEP = 10.0;
+
+    private boolean lastGamepad2DpadUp = false;
+    private boolean lastGamepad2DpadDown = false;
 
 
     //Arm's stuff
@@ -109,6 +115,8 @@ public abstract class MainTeleOp extends OpMode {
         shooterBoost = new ShooterBoost(robot);
         hiveTracker = new HiveTracker();
         shotCalculator = new ShotCalculator();
+        intakeArm = new IntakeArm(robot);
+        intakeArmAngle = 0.0;
 
         //turret stuff
         turret = new Turret(robot);
@@ -118,8 +126,7 @@ public abstract class MainTeleOp extends OpMode {
         turret.setKD(0.00004);
         timer.reset();
 
-        currentPos = angle_adjuster.getposition();
-
+        currentPos = angle_adjuster.getAngle();
         limelight = hardwareMap.get(
                 Limelight3A.class, "limelight"
         );
@@ -145,8 +152,10 @@ public abstract class MainTeleOp extends OpMode {
             turret.resetAngle();
         }
 
-        angle_adjuster.setPosition(0);
-        currentPos = 0;
+        currentPos = 20.0;
+        angle_adjuster.setPosition(currentPos);
+        intakeArmAngle = 220;
+        intakeArm.setPosition(intakeArmAngle);
     }
 
     @Override
@@ -168,14 +177,14 @@ public abstract class MainTeleOp extends OpMode {
         telemetry.addData("HIVE Valid",
                 hiveTracker.hasTarget());
 
-        telemetry.addData("HIVE Tag",
-                hiveTracker.getTagId());
+        //telemetry.addData("HIVE Tag",
+                //hiveTracker.getTagId());
 
         telemetry.addData("HIVE Distance (m)",
                 "%.3f", hiveTracker.getDistance());
 
-        telemetry.addData("HIVE TX",
-                "%.2f", hiveTracker.getTx());
+        //telemetry.addData("HIVE TX",
+                //"%.2f", hiveTracker.getTx());
 
         if (settings != null) {
 
@@ -193,46 +202,43 @@ public abstract class MainTeleOp extends OpMode {
                     Double.isFinite(calculatedRPM));
 
 
-        } else {
-            telemetry.addLine("No calibrated settings");
         }
-
         drive.drive(gamepad1);
 
-        // Toggle Y button: Shooter (3000 RPM) + Top Feeder (300 RPM)
         if (gamepad1.y && presstimer.milliseconds() >= 500) {
             lastY = !lastY;
             presstimer.reset();
         }
 
-        // Toggle B button: Both Top & Bottom Feeder (300 RPM) + Intake Servo (no shooter
 
-        // Toggle A button: Bottom Feeder (300 RPM) + Intake Servo
+        // Toggle A button: Bottom Feeder ONLY (targetFeederRPM)
         if (gamepad1.a && !lastA) {
             isIntakeToggled = !isIntakeToggled;
         }
         lastA = gamepad1.a;
 
-        // Adjust Speeds with D-Pad Left / Right (Left Trigger switches between Shooter ±100 and Feeder ±50)
+        // Adjust Speeds/Arm with D-Pad Left / Right (Left Trigger held: Shooter ±100 RPM; Normal: Hold D-Pad Left = -60°, Release = 220°)
         boolean isShooterAdjustMode = gamepad1.left_trigger > 0.5;
 
-        if (gamepad1.dpad_left && !lastDpadLeft) {
-            if (isShooterAdjustMode) {
+        if (isShooterAdjustMode) {
+            if (gamepad1.dpad_left && !lastDpadLeft) {
                 targetShooterRPM -= 100.0;
+            }
+            if (gamepad1.dpad_right && !lastDpadRight) {
+                targetShooterRPM += 100.0;
+            }
+        } else {
+            if (gamepad1.dpad_left) {
+                intakeArmAngle = -60.0;
             } else {
-                targetFeederRPM -= 50.0;
+                intakeArmAngle = 220.0;
             }
         }
         lastDpadLeft = gamepad1.dpad_left;
-
-        if (gamepad1.dpad_right && !lastDpadRight) {
-            if (isShooterAdjustMode) {
-                targetShooterRPM += 100.0;
-            } else {
-                targetFeederRPM += 50.0;
-            }
-        }
         lastDpadRight = gamepad1.dpad_right;
+
+        // Apply updated Intake Arm position via angle
+        intakeArm.setPosition(intakeArmAngle);
 
         // --- SHOOTER CONTROL ---
         if (lastY) {
@@ -278,26 +284,11 @@ public abstract class MainTeleOp extends OpMode {
                 feeder.setRPM_Bottom(0);
             }
 
-            if (isIntakeToggled || isXToggled || (isSnapLooping && waitTimer.seconds() >= 0.2)) {
+            if (isXToggled || (isSnapLooping && waitTimer.seconds() >= 0.2)) {
                 intake.intake();
             } else {
                 intake.stop();
             }
-        }
-        //press lb to start the loop, press again to stop okie?
-        if (gamepad1.left_bumper && !lastLeftBumper) {
-            isSnapLooping = !isSnapLooping;
-
-            if (isSnapLooping) {
-                waitTimer.reset();
-            } else {
-                snapServo.setRawPosition(0);
-            }
-        }
-        lastLeftBumper = gamepad1.left_bumper;
-
-        if (isSnapLooping) {
-            snapServo.loopSnapServo();
         }
 
         //adjust shooterBoost cycles (1 - 5) with dpad up/down, press rb to run
@@ -322,14 +313,15 @@ public abstract class MainTeleOp extends OpMode {
 
         shooterBoost.loopBoostServo(); */
 
-        if (gamepad1.right_bumper && tunetime1.milliseconds() > 500){
-            currentPos += 0.1;
-            angle_adjuster.setPosition(currentPos);
+        if (gamepad1.right_bumper && tunetime1.milliseconds() > 200) {
+            currentPos += ANGLE_STEP;
+            currentPos = angle_adjuster.clipAngle(currentPos);
             tunetime1.reset();
         }
-        if (gamepad1.right_trigger > 0.2 && tunetime2.milliseconds() > 500){
-            currentPos -= 0.1;
-            angle_adjuster.setPosition(currentPos);
+
+        if (gamepad1.right_trigger > 0.2 && tunetime2.milliseconds() > 200) {
+            currentPos -= ANGLE_STEP;
+            currentPos = angle_adjuster.clipAngle(currentPos);
             tunetime2.reset();
         }
 
@@ -375,26 +367,19 @@ public abstract class MainTeleOp extends OpMode {
         // Toggle Angle Adjuster Active Mode with Gamepad 2 Left Bumper
         if (gamepad2.left_bumper && !lastGamepad2LeftBumper) {
             isAngleAdjusterActive = !isAngleAdjusterActive;
-            if (isAngleAdjusterActive) {
-                // Initialize position to current servo position upon activation
-                angleAdjusterPos = angle_adjuster.getposition();
-            } else {
-                // Return to default position (0.0) when deactivated
-                angleAdjusterPos = 0.0;
-                angle_adjuster.setRawPosition(0.0);
-            }
         }
         lastGamepad2LeftBumper = gamepad2.left_bumper;
 
         if (isAngleAdjusterActive) {
-            // Proportional stick adjustment (Stick UP = increase pos, Stick DOWN = decrease pos)
-            double stickY = gamepad2.left_stick_y; // Negative when UP, Positive when DOWN
+            double stickY = -gamepad2.left_stick_y; // Negative when UP, Positive when DOWN
             if (Math.abs(stickY) > 0.05) {
-                angleAdjusterPos -= stickY * 0.02; // Subtracting stickY moves UP when stick is UP, DOWN when stick is DOWN
-                angleAdjusterPos = Range.clip(angleAdjusterPos, 0.0, 1.0);
+                currentPos += stickY * 1.0;
+                currentPos = angle_adjuster.clipAngle(currentPos);
             }
-            angle_adjuster.setRawPosition(angleAdjusterPos);
         }
+
+        // Unified command to angle adjuster servo
+        angle_adjuster.setPosition(currentPos);
 
         // --- GAMEPAD 2: SHOOTER RPM MODE TOGGLE ---
         // Toggle Shooter RPM Mode (Auto AprilTag HIVE vs Manual targetShooterRPM) with Gamepad 2 B
@@ -411,15 +396,21 @@ public abstract class MainTeleOp extends OpMode {
         }
 
         //telemetry.addData("Alliance", getAlliance());
+        telemetry.addData("Angle Adjuster", "%.2f°", currentPos);
+
+        telemetry.addData("Angle Servo Position",
+                "%.4f", angle_adjuster.getposition());
+
+        telemetry.addData("Angle Increment", "%.1f°", ANGLE_STEP);
         telemetry.addData("Shooter RPM Mode", isAutoShooterRPMMode ? "AUTO (AprilTag HIVE)" : "MANUAL (" + String.format(Locale.US, "%.0f", targetShooterRPM) + " RPM)");
         telemetry.addData("Shooter RPM", "%.0f", shooter.getRPM());
         telemetry.addData("Shooter Target RPM", "%.0f", targetShooterRPM);
-        telemetry.addData("Feeder Target RPM", "%.0f", targetFeederRPM);
-        telemetry.addData("D-Pad Adjust Mode", isShooterAdjustMode ? "SHOOTER (±100)" : "FEEDER (±50)");
+        telemetry.addData("Intake Arm Angle", "%.1f°", intakeArmAngle);
+        telemetry.addData("D-Pad Adjust Mode", isShooterAdjustMode ? "SHOOTER (±100 RPM)" : "INTAKE ARM (±10°)");
         telemetry.addData("Turret Mode", isTurretManualMode ? "MANUAL (Right Stick X)" : "AUTO_LIMELIGHT");
         telemetry.addData("Turret Angle", "%.1f°", turret.getEstimatedAngle());
         telemetry.addData("Turret Applied Power", "%.2f", turret.getLastAppliedPower());
-        telemetry.addData("Soft Stop Status", softStopStatus);
+        //telemetry.addData("Soft Stop Status", softStopStatus);
         telemetry.addData("asa angle", "%.2f", currentPos);
         //telemetry.addData("Timeout Direction", turret.isTimedOut() ? turret.getTimedOutDirection() : 0);
         //telemetry.addData("Manual Override Active", overrideLimits);

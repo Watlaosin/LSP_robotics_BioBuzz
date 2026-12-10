@@ -8,11 +8,9 @@ import org.firstinspires.ftc.teamcode.hardware.RobotHardware;
 
 public class Angle_adjuster {
 
-    // From the middle put negative values on the left side, positive values on the right side
     private static final double LEFT_DEG = 139;
     private static final double RIGHT_DEG = -136;
 
-    // Calibrate these to the corresponding FTC servo positions
     private static final double MIN_POS = 0.0;
     private static final double MAX_POS = 1.0;
 
@@ -22,15 +20,22 @@ public class Angle_adjuster {
         angleAdjuster = hardware.AngleAdjuster;
     }
 
+    public double clipAngle(double degree) {
+        return Range.clip(
+                degree,
+                Math.min(LEFT_DEG, RIGHT_DEG),
+                Math.max(LEFT_DEG, RIGHT_DEG)
+        );
+    }
+
     public void setPosition(double degree) {
-        // Prevent requesting an angle outside the limits
-        degree = Range.clip(degree, LEFT_DEG, RIGHT_DEG);
+        degree = clipAngle(degree);
 
-        // Convert degrees into a fraction from 0 to 1
-        double fraction = (degree - LEFT_DEG) / (RIGHT_DEG - LEFT_DEG);
+        double fraction =
+                (degree - LEFT_DEG) / (RIGHT_DEG - LEFT_DEG);
 
-        // Map that fraction to the calibrated servo range
-        double position = MIN_POS + fraction * (MAX_POS - MIN_POS);
+        double position =
+                MIN_POS + fraction * (MAX_POS - MIN_POS);
 
         angleAdjuster.setPosition(position);
     }
@@ -39,7 +44,19 @@ public class Angle_adjuster {
         return angleAdjuster.getPosition();
     }
 
-    public void setRawPosition(double position) {
-        angleAdjuster.setPosition(Range.clip(position, 0.0, 1.0));
+    public double getAngle() {
+        double fraction =
+                (angleAdjuster.getPosition() - MIN_POS)
+                        / (MAX_POS - MIN_POS);
+
+        return LEFT_DEG + fraction * (RIGHT_DEG - LEFT_DEG);
     }
+
+
+    public void setRawPosition(double position) {
+        angleAdjuster.setPosition(
+                Range.clip(position, 0.0, 1.0)
+        );
+    }
+
 }

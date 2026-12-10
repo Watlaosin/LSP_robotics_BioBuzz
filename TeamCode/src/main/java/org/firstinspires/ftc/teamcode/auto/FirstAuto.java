@@ -228,7 +228,7 @@ public class FirstAuto extends OpMode {
 
                 shootingMechanism(),
 
-                drive(
+                /*drive(
                         line(startPose, preFlowerPose1)
                                 .constant(preFlowerPose1)
                 ),
@@ -259,7 +259,12 @@ public class FirstAuto extends OpMode {
                                 .constant(endPose)
                 ),
 
-                instant(() -> shooter.stop())
+                instant(() -> shooter.stop())*/
+
+                drive(
+                        line(startPose, endPose)
+                                .constant(endPose)
+                )
         );
     }
 
