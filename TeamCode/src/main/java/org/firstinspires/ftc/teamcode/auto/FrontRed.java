@@ -25,8 +25,8 @@ import org.firstinspires.ftc.teamcode.subsystems.intake.IntakeArm;
 import org.firstinspires.ftc.teamcode.subsystems.feeder.Feeder;
 import org.firstinspires.ftc.teamcode.subsystems.shooter.Shooter;
 
-@Autonomous(name = "First Auto Ivy")
-public class FirstAuto extends OpMode {
+@Autonomous(name = "FrontRed")
+public class FrontRed extends OpMode {
 
     private Follower follower;
     private RobotHardware robot;
@@ -49,7 +49,7 @@ public class FirstAuto extends OpMode {
     private final PoseFactory p = PoseFactory.degrees();
 
     private final Pose startPose =
-            p.of(54, 8, 90);
+            p.of(56, 8, 90);
 
     private final Pose preFlowerPose1 =
             p.of(30.28, 48.21, 180);
@@ -71,6 +71,17 @@ public class FirstAuto extends OpMode {
 
     private final Pose endPose =
             p.of(10, 116, 270);
+
+    //Pose for 1 tip
+
+    private final Pose point1 =
+            p.of(24,35,90);
+
+    private final Pose point2 =
+            p.of(24,119,90);
+
+    private final Pose point3 =
+            p.of(10,119,90);
 
 
     // ====================================
@@ -257,6 +268,21 @@ public class FirstAuto extends OpMode {
                 drive(
                         line(preFlowerPose2, endPose)
                                 .constant(endPose)
+                ),*/
+
+                drive(
+                        line(startPose, point1)
+                                .constant(point1)
+                ),
+
+                drive(
+                        line(point1, point2)
+                                .constant(point2)
+                ),
+
+                drive(
+                        line(point2, point3)
+                                .constant(point3)
                 ),
 
                 instant(() -> shooter.stop())*/
