@@ -76,36 +76,19 @@ public class BlueHelperAuto extends OpMode {
 
     private Command autoRoutine() {
         return sequential(
-            initialisation(),
-
-            waitMs(8000),
-
-            instant(() -> {
-                intake.intake();
-                feeder.setRPM_Both(FEEDER_RPM);
-            }),
-
-            waitMs(1000),
-
-            instant(() -> follower.follow(
-                    line(startPose, parkPrepPose)
-                            .constant(startPose)
-            )),
-
-            waitUntil(() -> !follower.isBusy()),
-
-            instant(() -> follower.follow(
-                    line(parkPrepPose, parkPose)
-                            .constant(parkPrepPose)
-            )),
-
-            waitUntil(() -> !follower.isBusy()),
-
-            instant(() -> {
-                shooter.stop();
-                intake.stop();
-                feeder.stop();
-            })
+                instant(() -> {
+                    robot.frontLeftMotor.setPower(1);
+                    robot.frontRightMotor.setPower(1);
+                    robot.rearLeftMotor.setPower(1);
+                    robot.rearRightMotor.setPower(1);
+                }),
+                waitMs(300),
+                instant(()->{
+                    robot.frontLeftMotor.setPower(0);
+                    robot.frontRightMotor.setPower(0);
+                    robot.rearLeftMotor.setPower(0);
+                    robot.rearRightMotor.setPower(0);
+                })
         );
     }
 

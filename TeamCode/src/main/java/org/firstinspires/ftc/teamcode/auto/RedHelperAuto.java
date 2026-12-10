@@ -233,22 +233,19 @@ public class RedHelperAuto extends OpMode {
 
     private Command autoRoutine() {
         return sequential(
-
-                initialization(),
-
-                shootingMechanism(),
-
-                drive(
-                        line(startPoseBack, point1)
-                                .constant(point1)
-                ),
-
-                drive(
-                        line(point1, point2)
-                                .constant(point2)
-                ),
-
-                instant(() -> shooter.stop())
+                instant(() -> {
+                    robot.frontLeftMotor.setPower(1);
+                    robot.frontRightMotor.setPower(1);
+                    robot.rearLeftMotor.setPower(1);
+                    robot.rearRightMotor.setPower(1);
+                }),
+                waitMs(300),
+                instant(()->{
+                    robot.frontLeftMotor.setPower(0);
+                    robot.frontRightMotor.setPower(0);
+                    robot.rearLeftMotor.setPower(0);
+                    robot.rearRightMotor.setPower(0);
+                })
         );
     }
 
