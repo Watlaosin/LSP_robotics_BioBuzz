@@ -82,7 +82,7 @@ public class BlueHelperAuto extends OpMode {
                     robot.rearLeftMotor.setPower(1);
                     robot.rearRightMotor.setPower(1);
                 }),
-                waitMs(300),
+                waitMs(1000),
                 instant(()->{
                     robot.frontLeftMotor.setPower(0);
                     robot.frontRightMotor.setPower(0);

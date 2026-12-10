@@ -34,7 +34,7 @@ public class FrontBlue extends OpMode {
     private IntakeArm intakeArm;
 
     // Mechanism settings
-    private static final double SHOOTER_RPM = 2850;
+    private static final double SHOOTER_RPM = 2650;
     private static final double FEEDER_RPM = 312;
 
     // PLACEHOLDERS: Confirm valid IntakeArm units!

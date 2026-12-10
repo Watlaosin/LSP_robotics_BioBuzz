@@ -38,7 +38,7 @@ public class FrontRed extends OpMode {
     private IntakeArm intakeArm;
 
     // Mechanism settings
-    private static final double SHOOTER_RPM = 2850;
+    private static final double SHOOTER_RPM = 2650;
     private static final double FEEDER_RPM = 312;
 
     // PLACEHOLDERS: Confirm valid IntakeArm units!
@@ -130,7 +130,7 @@ public class FrontRed extends OpMode {
                 }),
 
                 // Feed for 3 seconds
-                waitMs(3000),
+                waitMs(4000),
 
                 // Stop feeding
                 instant(this::stopMechanism)

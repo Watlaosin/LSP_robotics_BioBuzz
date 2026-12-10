@@ -49,7 +49,7 @@ public abstract class MainTeleOp extends OpMode {
     private boolean lastDpadLeft = false;
     private boolean lastDpadRight = false;
     private double targetFeederRPM = 300.0;
-    private double targetShooterRPM = 2700.0;
+    private double targetShooterRPM = 2650.0;
     private boolean lastY = false;
     private boolean lastA = false;
     private boolean isIntakeToggled = false;
