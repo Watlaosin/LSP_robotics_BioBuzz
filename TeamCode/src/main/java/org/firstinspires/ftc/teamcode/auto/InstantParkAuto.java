@@ -1,9 +1,7 @@
 package org.firstinspires.ftc.teamcode.auto;
 
-import static com.pedropathing.api.Paths.line;
 import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
-import static com.pedropathing.ivy.commands.Commands.waitUntil;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 
 import com.pedropathing.api.PoseFactory;
@@ -22,8 +20,7 @@ import org.firstinspires.ftc.teamcode.subsystems.intake.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.intake.IntakeArm;
 import org.firstinspires.ftc.teamcode.subsystems.shooter.Shooter;
 
-@Autonomous(name="Blue Helper Auto")
-public class BlueHelperAuto extends OpMode {
+public abstract class InstantParkAuto extends OpMode {
     private Follower follower;
     private RobotHardware robot;
 
@@ -45,6 +42,8 @@ public class BlueHelperAuto extends OpMode {
     private final Pose startPose = p.of(80.2, 8.7, 90);
     private final Pose parkPrepPose = p.of(85.21, 23.79, 90);
     private final Pose parkPose = p.of(131.86, 23.79, 90);
+
+    abstract protected long getDrivems();
 
     @Override
     public void init() {
@@ -82,7 +81,7 @@ public class BlueHelperAuto extends OpMode {
                     robot.rearLeftMotor.setPower(1);
                     robot.rearRightMotor.setPower(1);
                 }),
-                waitMs(1000),
+                waitMs(getDrivems()),
                 instant(()->{
                     robot.frontLeftMotor.setPower(0);
                     robot.frontRightMotor.setPower(0);
